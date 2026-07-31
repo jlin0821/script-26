@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "3VoiceLongWords",
+  "version": "1.0",
+  "permissions": [
+    "contextMenus", 
+    "scripting", 
+    "activeTab", 
+    "storage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "commands": {
+    "run-long-words": {
+      "suggested_key": { "default": "Alt+W" },
+      "description": "Process selection"
+    },
+    "open-editor": {
+      "suggested_key": { "default": "Alt+T" },
+      "description": "Open editor"
+    }
+  }
+}

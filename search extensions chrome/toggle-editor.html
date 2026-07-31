@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        #editor { border: 1px solid #ccc; padding: 15px; min-height: 200px; margin-bottom: 10px; overflow-y: auto; font-family: sans-serif; white-space: pre-wrap; }
+        .my-span { background: #ffff00; color: black; padding: 2px; }
+        button { margin: 5px; cursor: pointer; padding: 10px; border-radius: 4px; border: 1px solid #999; }
+        .btn-link-keep { background: #e3f2fd; border-color: #2196f3; color: #0d47a1; }
+        .btn-link-kill { background: #fff3e0; border-color: #ff9800; color: #e65100; }
+        .btn-copy { background: #e8f5e9; border-color: #4caf50; color: #1b5e20; }
+        .btn-danger { background: #ffebee; border-color: #f44336; color: #b71c1c; }
+    </style>
+</head>
+<body>
+
+    <h3>Google Snippet Cleaner</h3>
+    <div id="editor" contenteditable="true">
+        <!-- Paste Google HTML here -->
+    </div>
+
+    <!-- Link Removal Options -->
+    <button class="btn-link-keep" onclick="unwrapLinks()">Unwrap Links (Keep Text)</button>
+    <button class="btn-link-kill" onclick="deleteLinksCompletely()">Kill Links + Text</button>
+    
+    <br>
+
+    <!-- Span Controls -->
+    <button onclick="toggleManualSpan()">Toggle Span Highlight</button>
+    <button class="btn-danger" onclick="destructiveSpansOnly()">Strip Everything BUT Spans</button>
+    <button class="btn-copy" onclick="copyAllSpans()">Copy Clean Spans</button>
+
+    <script>
+        const editor = document.getElementById('editor');
+
+        // 1. UNWRAP LINKS (Nondestructive)
+        // Removes the <a> tag but keeps the text (e.g., "Finnish" stays)
+        function unwrapLinks() {
+            const links = editor.querySelectorAll('a');
+            links.forEach(link => link.replaceWith(...link.childNodes));
+        }
+
+        // 2. KILL LINKS + TEXT (Destructive)
+        // Deletes the <a> tag AND all text inside it
+        function deleteLinksCompletely() {
+            const links = editor.querySelectorAll('a');
+            if (confirm(`Delete ${links.length} links and all text inside them?`)) {
+                links.forEach(link => link.remove());
+            }
+        }
+
+        // 3. DESTRUCTIVE: Purge everything except text inside <span> tags
+        function destructiveSpansOnly() {
+            const allSpans = editor.querySelectorAll('span');
+            let collectedHTML = "";
+            allSpans.forEach(span => {
+                // Leaf node logic to avoid nested duplicates
+                if (span.querySelectorAll('span').length === 0) {
+                    collectedHTML += `<span class="my-span">${span.textContent.trim()}</span> `;
+                }
+            });
+            editor.innerHTML = collectedHTML || "No spans remaining.";
+        }
+
+        // 4. DEEP SCAN COPY
+        async function copyAllSpans() {
+            const allSpans = editor.querySelectorAll('span');
+            let texts = Array.from(allSpans)
+                             .filter(s => s.querySelectorAll('span').length === 0)
+                             .map(s => s.textContent.trim());
+
+            const result = texts.filter(t => t.length > 0).join(' ');
+            if (result) {
+                await navigator.clipboard.writeText(result);
+                alert("Copied Cleaned Spans!");
+            }
+        }
+
+        function toggleManualSpan() {
+            const sel = window.getSelection();
+            if (!sel.rangeCount || sel.isCollapsed) return;
+            const range = sel.getRangeAt(0);
+            const span = document.createElement('span');
+            span.className = 'my-span';
+            span.appendChild(range.extractContents());
+            range.insertNode(span);
+            sel.removeAllRanges();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Removes the 'disabled' attribute from buttons and inputs",
+  "version": "1.0",
+  "description": "Removes the 'disabled' attribute from buttons and inputs.",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "all_frames": true
+    }
+  ]
+}

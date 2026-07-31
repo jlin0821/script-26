@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "4VoiceMoreFreqentWords",
+  "version": "1.0",
+  "permissions": ["contextMenus", "scripting", "activeTab"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "commands": {
+    "run-MoreFreqentWords": {
+      "suggested_key": {
+        "default": "Alt+Z"
+      },
+      "description": "Extract and speak MoreFreqentWords"
+    }
+  }
+}
