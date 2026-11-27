@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Link Opener Extension",
+  "version": "1.0",
+  "permissions": [
+    "contextMenus",
+    "nativeMessaging",
+    "tabs"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}
