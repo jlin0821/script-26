@@ -1,0 +1,557 @@
+=== CLINT SHARE BRIDGE INSPECTION ===
+Page: https://m.youtube.com/shorts/XvTpkP3XTjg
+User agent: Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36
+
+=== CUSTOM GLOBAL NAMES ===
+0
+BlobDownloadBridge
+BottomNavBridge
+CanvasTouchBridge
+ClintBackgroundPlaybackBridge
+ClintClipboardBridge
+ClintDataSaverBridge
+ClintImageHit
+ClintMediaBridge
+ClintNotificationBridge
+ClintTranslateBridge
+ClintUserScriptBridge
+ClintVideoBridge
+ColorPickerBridge
+DateTimePickerBridge
+NestedScrollBridge
+SelectPickerBridge
+__qg7885b89d6f874f90a65d135eeb820ef0r
+__qg7885b89d6f874f90a65d135eeb820ef0a
+__clintForceZoom
+__clintLinkTrackerInstalled
+__clintLastTouchedLinkText
+__clintImageHitInstalled
+__clintBlobUrlKeeperInstalled
+__clintNotifInstalled
+_ClintResolvePermission
+Notification
+__clintClipboardInstalled
+_ClintClipboardPending
+__clintSelectPickerInit
+__clintApplySelect
+__clintDateTimePickerInit
+__clintApplyDateTime
+__clintColorPickerInit
+__clintApplyColor
+__clintFsPopupGuardInstalled
+__clintMediaScan
+__clintBackgroundPlayback
+__clintVt
+__usXhrCallback
+__usValueChanged
+showModalDialog
+WIZ_global_data
+ytInitialInnerHeight
+playerResponse
+ytInitialPlayerResponse
+google_ad_status
+yt
+ytcfg
+setMessage
+yterr
+unhandledErrorMessages
+pis
+_yt_player
+ytglobal
+ytPubsub2Pubsub2Instance
+ytPubsub2Pubsub2SubscribedKeys
+ytPubsub2Pubsub2TopicToKeys
+ytPubsub2Pubsub2SkipSubKey
+ytNetworklessLoggingInitializationOptions
+ytDomDomGetNextId
+ytEventsEventsListeners
+ytEventsEventsCounter
+ytPubsubPubsubInstance
+ytPubsubPubsubTopicToKeys
+ytPubsubPubsubIsSynchronous
+ytPubsubPubsubSubscribedKeys
+ytLoggingTransportTokensToCttTargetIds_
+ytLoggingTransportTokensToJspbCttTargetIds_
+ytLoggingTransportTokens_
+ytLoggingGelSequenceIdObj_
+ytLoggingDocDocumentNonce_
+yt_logging_screen
+ytLoggingLatencyUsageStats_
+ytDebugData
+g$$module$third_party$javascript$fetch$fetch
+support$$module$third_party$javascript$fetch$fetch
+isDataView$$module$third_party$javascript$fetch$fetch
+viewClasses$$module$third_party$javascript$fetch$fetch
+isArrayBufferView$$module$third_party$javascript$fetch$fetch
+normalizeName$$module$third_party$javascript$fetch$fetch
+normalizeValue$$module$third_party$javascript$fetch$fetch
+iteratorFor$$module$third_party$javascript$fetch$fetch
+Headers$$module$third_party$javascript$fetch$fetch
+consumed$$module$third_party$javascript$fetch$fetch
+fileReaderReady$$module$third_party$javascript$fetch$fetch
+readBlobAsArrayBuffer$$module$third_party$javascript$fetch$fetch
+readBlobAsText$$module$third_party$javascript$fetch$fetch
+readArrayBufferAsText$$module$third_party$javascript$fetch$fetch
+bufferClone$$module$third_party$javascript$fetch$fetch
+Body$$module$third_party$javascript$fetch$fetch
+methods$$module$third_party$javascript$fetch$fetch
+normalizeMethod$$module$third_party$javascript$fetch$fetch
+Request$$module$third_party$javascript$fetch$fetch
+decode$$module$third_party$javascript$fetch$fetch
+parseHeaders$$module$third_party$javascript$fetch$fetch
+Response$$module$third_party$javascript$fetch$fetch
+redirectStatuses$$module$third_party$javascript$fetch$fetch
+DOMException$$module$third_party$javascript$fetch$fetch
+fetch$$module$third_party$javascript$fetch$fetch
+module$third_party$javascript$fetch$fetch
+ytcsi
+__ytRIL
+_F_cssRowKey
+_F_combinedSignature
+ytInitialData
+ytplayer
+_lact
+_fact
+havuokmhhs-MLcla8y-Lv-w5LcPwsiC0Ao
+ytPageType
+ytCommand
+ytUrl
+getInitialCommand
+getInitialData
+ytInitialReelWatchSequenceResponse
+default_c3_base
+_F_toggles_default_c3_base
+_DumpException
+_F_installCss
+U3bHHf
+userfeedback
+ytsignals
+ytAtRC
+ytNetworklessLoggingMetricCallbacks
+meta_logger_impl
+ntpevasrs
+ntpqfbel
+bgevmc
+trayride
+
+=== POSSIBLE NATIVE SHARE METHODS ===
+
+METHOD: window.0.RTCRtpSender
+SOURCE: function RTCRtpSender() { [native code] }
+
+METHOD: window.0.RTCDTMFSender
+SOURCE: function RTCDTMFSender() { [native code] }
+
+METHOD: window.0.External
+SOURCE: function External() { [native code] }
+
+METHOD: window.0.BrowserCaptureMediaStreamTrack
+SOURCE: function BrowserCaptureMediaStreamTrack() { [native code] }
+GETTER: window.0.external
+
+METHOD: window.0.GPUExternalTexture
+SOURCE: function GPUExternalTexture() { [native code] }
+
+METHOD: window.0.WebTransportSendGroup
+SOURCE: function WebTransportSendGroup() { [native code] }
+
+METHOD: window.0.WebTransportSendStream
+SOURCE: function WebTransportSendStream() { [native code] }
+
+OBJECT: window.0.android
+
+METHOD: window.BlobDownloadBridge.onError
+SOURCE: function () { [native code] }
+
+METHOD: window.BlobDownloadBridge.receiveBlob
+SOURCE: function () { [native code] }
+
+METHOD: window.BottomNavBridge.onBottomNavDetected
+SOURCE: function () { [native code] }
+
+METHOD: window.CanvasTouchBridge.onCanvasTouch
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintBackgroundPlaybackBridge.onMediaInfo
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintBackgroundPlaybackBridge.onMediaState
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintClipboardBridge.readText
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintClipboardBridge.writeClipboardText
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintDataSaverBridge.isExcepted
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintImageHit.report
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintMediaBridge.isEnabled
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintMediaBridge.report
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintNotificationBridge.getPermissionState
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintNotificationBridge.postNotification
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintNotificationBridge.requestPermission
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintTranslateBridge.idle
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintTranslateBridge.request
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintUserScriptBridge.abort
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintUserScriptBridge.deleteValue
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintUserScriptBridge.download
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintUserScriptBridge.getValue
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintUserScriptBridge.listValues
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintUserScriptBridge.notify
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintUserScriptBridge.setValue
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintUserScriptBridge.xhr
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintVideoBridge.candidates
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintVideoBridge.detached
+SOURCE: function () { [native code] }
+
+METHOD: window.ClintVideoBridge.state
+SOURCE: function () { [native code] }
+
+METHOD: window.ColorPickerBridge.isEnabled
+SOURCE: function () { [native code] }
+
+METHOD: window.ColorPickerBridge.onColorOpen
+SOURCE: function () { [native code] }
+
+METHOD: window.DateTimePickerBridge.isEnabled
+SOURCE: function () { [native code] }
+
+METHOD: window.DateTimePickerBridge.onDateTimeOpen
+SOURCE: function () { [native code] }
+
+METHOD: window.NestedScrollBridge.onNestedScroll
+SOURCE: function () { [native code] }
+
+METHOD: window.SelectPickerBridge.isEnabled
+SOURCE: function () { [native code] }
+
+METHOD: window.SelectPickerBridge.onSelectOpen
+SOURCE: function () { [native code] }
+
+OBJECT: window._ClintResolvePermission.prototype
+
+METHOD: window._ClintResolvePermission.prototype.constructor
+SOURCE: function(id, result, text) {
+        var cb = _pending[String(id)];
+        if (cb) { cb(result, text); return; }
+        if (typeof prevResolve === 'function') prevResolve(id, result);
+    }
+
+OBJECT: window.__clintApplySelect.prototype
+
+METHOD: window.__clintApplySelect.prototype.constructor
+SOURCE: function(id, valuesJson) {
+        var select = registry[id];
+        if (!select) return;
+        var values = JSON.parse(valuesJson);
+        if (select.multiple) {
+            var opts = select.options;
+            for (var i = 0; i < opts.length; i++) {
+                opts[i].selected = values.indexOf(opts[i].value) !== -1;
+            }
+        } else if (values.length > 0) {
+            var setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
+            if (setter) {
+                setter.call(select, values[0]);
+            } else {
+                select.value = values[0];
+            }
+        }
+        select.dispatchEvent(new Event('input',
+
+OBJECT: window.__clintApplyDateTime.prototype
+
+METHOD: window.__clintApplyDateTime.prototype.constructor
+SOURCE: function(id, value) {
+        if (!current || current.id !== id) return;
+        var input = current.input;
+        current = null;
+        var next = clamp(value, input.min, input.max);
+        var setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        if (setter) {
+            setter.call(input, next);
+        } else {
+            input.value = next;
+        }
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+OBJECT: window.__clintApplyColor.prototype
+
+METHOD: window.__clintApplyColor.prototype.constructor
+SOURCE: function(id, value) {
+        if (!current || current.id !== id) return;
+        var input = current.input;
+        current = null;
+        var before = input.value;
+        var setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        if (setter) {
+            setter.call(input, value);
+        } else {
+            input.value = value;
+        }
+        if (input.value === before) return;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+OBJECT: window.__clintMediaScan.prototype
+
+METHOD: window.__clintMediaScan.prototype.constructor
+SOURCE: function (m) {
+      if (m && m.full) {
+        sent.clear();
+        scannedScripts = new WeakSet();
+        sentCount = 0;
+        for (var f = 0; f < window.frames.length; f++) {
+          try { window.frames[f].postMessage({ __clintMediaScan: true }, "*"); } catch (e) {}
+        }
+      }
+      if (active) { scan(true); return; }
+      active = true;
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", start, { once: true });
+      } else {
+        start();
+      }
+      window.addEventListener("load", function () { scan(true); }, { once: true });
+    }
+
+METHOD: window.__clintBackgroundPlayback.run
+SOURCE: function run(command) {
+        if (!command || typeof command !== 'object') return;
+        var mine = command.frame === frameId;
+        switch (command.action) {
+            case 'play': resume(command.frame); break;
+            case 'pause': pauseAll(); break;
+            case 'next': if (mine) callHandler('nexttrack', {}); break;
+            case 'previous': if (mine) callHandler('previoustrack', {}); break;
+            case 'seek': if (mine) seek(command.time); break;
+            case 'config': backgroundPlayback = !!command.backgroundPlayback; break;
+        }
+        relay({
+            action: command.action,
+            frame: command.frame,
+            time: command.time,
+        
+
+METHOD: window.__clintVt.enter
+SOURCE: function enter(id) {
+    if (!isTop || !cand || id !== candId) return;
+    lastAct = cand;
+    pin();
+  }
+
+METHOD: window.__clintVt.cmd
+SOURCE: function () {
+      var args = Array.prototype.slice.call(arguments);
+      api[name].apply(null, args);
+      relay(name, args);
+    }
+
+METHOD: window.__clintVt.pin
+SOURCE: function () {
+      var args = Array.prototype.slice.call(arguments);
+      api[name].apply(null, args);
+      relay(name, args);
+    }
+
+METHOD: window.__clintVt.release
+SOURCE: function () {
+      var args = Array.prototype.slice.call(arguments);
+      api[name].apply(null, args);
+      relay(name, args);
+    }
+
+METHOD: window.__clintVt.refresh
+SOURCE: function refresh() {
+    last = "";
+    schedule();
+  }
+
+METHOD: window._yt_player.Ha.RTCRtpSender
+SOURCE: function RTCRtpSender() { [native code] }
+
+METHOD: window._yt_player.Ha.RTCDTMFSender
+SOURCE: function RTCDTMFSender() { [native code] }
+
+METHOD: window._yt_player.Ha.External
+SOURCE: function External() { [native code] }
+
+METHOD: window._yt_player.Ha.BrowserCaptureMediaStreamTrack
+SOURCE: function BrowserCaptureMediaStreamTrack() { [native code] }
+GETTER: window._yt_player.Ha.external
+
+METHOD: window._yt_player.Ha.GPUExternalTexture
+SOURCE: function GPUExternalTexture() { [native code] }
+
+METHOD: window._yt_player.Ha.WebTransportSendGroup
+SOURCE: function WebTransportSendGroup() { [native code] }
+
+METHOD: window._yt_player.Ha.WebTransportSendStream
+SOURCE: function WebTransportSendStream() { [native code] }
+
+OBJECT: window._yt_player.Ha.android
+
+OBJECT: window._yt_player.Ha.BlobDownloadBridge
+
+OBJECT: window._yt_player.Ha.BottomNavBridge
+
+OBJECT: window._yt_player.Ha.CanvasTouchBridge
+
+OBJECT: window._yt_player.Ha.ClintBackgroundPlaybackBridge
+
+OBJECT: window._yt_player.Ha.ClintClipboardBridge
+
+OBJECT: window._yt_player.Ha.ClintDataSaverBridge
+
+OBJECT: window._yt_player.Ha.ClintImageHit
+
+OBJECT: window._yt_player.Ha.ClintMediaBridge
+
+OBJECT: window._yt_player.Ha.ClintNotificationBridge
+
+OBJECT: window._yt_player.Ha.ClintTranslateBridge
+
+OBJECT: window._yt_player.Ha.ClintUserScriptBridge
+
+OBJECT: window._yt_player.Ha.ClintVideoBridge
+
+OBJECT: window._yt_player.Ha.ColorPickerBridge
+
+OBJECT: window._yt_player.Ha.DateTimePickerBridge
+
+OBJECT: window._yt_player.Ha.NestedScrollBridge
+
+OBJECT: window._yt_player.Ha.SelectPickerBridge
+
+METHOD: window._yt_player.Ha._ClintResolvePermission
+SOURCE: function(id, result, text) {
+        var cb = _pending[String(id)];
+        if (cb) { cb(result, text); return; }
+        if (typeof prevResolve === 'function') prevResolve(id, result);
+    }
+
+OBJECT: window._yt_player.Ha._ClintClipboardPending
+
+METHOD: window._yt_player.Ha.__clintApplySelect
+SOURCE: function(id, valuesJson) {
+        var select = registry[id];
+        if (!select) return;
+        var values = JSON.parse(valuesJson);
+        if (select.multiple) {
+            var opts = select.options;
+            for (var i = 0; i < opts.length; i++) {
+                opts[i].selected = values.indexOf(opts[i].value) !== -1;
+            }
+        } else if (values.length > 0) {
+            var setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
+            if (setter) {
+                setter.call(select, values[0]);
+            } else {
+                select.value = values[0];
+            }
+        }
+        select.dispatchEvent(new Event('input',
+
+METHOD: window._yt_player.Ha.__clintApplyDateTime
+SOURCE: function(id, value) {
+        if (!current || current.id !== id) return;
+        var input = current.input;
+        current = null;
+        var next = clamp(value, input.min, input.max);
+        var setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        if (setter) {
+            setter.call(input, next);
+        } else {
+            input.value = next;
+        }
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+METHOD: window._yt_player.Ha.__clintApplyColor
+SOURCE: function(id, value) {
+        if (!current || current.id !== id) return;
+        var input = current.input;
+        current = null;
+        var before = input.value;
+        var setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        if (setter) {
+            setter.call(input, value);
+        } else {
+            input.value = value;
+        }
+        if (input.value === before) return;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+METHOD: window._yt_player.Ha.__clintMediaScan
+SOURCE: function (m) {
+      if (m && m.full) {
+        sent.clear();
+        scannedScripts = new WeakSet();
+        sentCount = 0;
+        for (var f = 0; f < window.frames.length; f++) {
+          try { window.frames[f].postMessage({ __clintMediaScan: true }, "*"); } catch (e) {}
+        }
+      }
+      if (active) { scan(true); return; }
+      active = true;
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", start, { once: true });
+      } else {
+        start();
+      }
+      window.addEventListener("load", function () { scan(true); }, { once: true });
+    }
+
+OBJECT: window._yt_player.Ha.__clintBackgroundPlayback
+
+OBJECT: window._yt_player.Ha.__clintVt
+
+METHOD: window._yt_player.N.sendVideoStatsEngageEvent
+SOURCE: sendVideoStatsEngageEvent(a,b,c){b=this.Ib({playerType:b});
+g.VN(this.O,a)?b.sendVideoStatsEngageEvent(a,c):c&&c()}
+
+=== END REPORT ===
+Inspection only. No unknown methods were executed.
