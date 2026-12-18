@@ -1,0 +1,174 @@
+// ==UserScript==
+// @name         Video Playing Link Guard & Context Menu
+// @namespace    http://tampermonkey.net
+// @version      1.2
+// @description  Prevents accidental link clicks while a video is playing and shows a link action menu without losing your current tab.
+// @match        *://*/*
+// @run-at       document-start
+// @grant        none
+// ==/UserScript==
+
+(function() {
+    'use strict';
+
+    function isVideoPlaying() {
+        const videos = document.querySelectorAll('video');
+        for (let i = 0; i < videos.length; i++) {
+            const v = videos[i];
+            if (!v.paused && !v.ended && v.readyState > 2) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function removeMenu() {
+        const existing = document.getElementById('clint-link-guard-menu');
+        if (existing) existing.remove();
+    }
+
+    function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text);
+        } else {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            temp.remove();
+        }
+    }
+
+    function showCustomMenu(url, title, x, y) {
+        removeMenu();
+
+        const menu = document.createElement('div');
+        menu.id = 'clint-link-guard-menu';
+        
+        const menuWidth = 225;
+        const menuHeight = 235;
+        const posX = Math.min(x, window.innerWidth - menuWidth - 15);
+        const posY = Math.min(y, window.innerHeight - menuHeight - 15);
+
+        Object.assign(menu.style, {
+            position: 'fixed',
+            left: Math.max(10, posX) + 'px',
+            top: Math.max(10, posY) + 'px',
+            width: menuWidth + 'px',
+            backgroundColor: '#1e1e1e',
+            color: '#ffffff',
+            border: '1px solid #444',
+            borderRadius: '10px',
+            boxShadow: '0 6px 18px rgba(0,0,0,0.6)',
+            zIndex: '2147483647',
+            fontFamily: 'sans-serif',
+            fontSize: '14px',
+            overflow: 'hidden',
+            userSelect: 'none'
+        });
+
+        const header = document.createElement('div');
+        header.textContent = url;
+        Object.assign(header.style, {
+            padding: '8px 12px',
+            fontSize: '11px',
+            color: '#aaa',
+            backgroundColor: '#141414',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            borderBottom: '1px solid #333'
+        });
+        menu.appendChild(header);
+
+        const options = [
+            {
+                label: 'Open in background tab',
+                action: () => {
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.target = '_blank';
+                    a.rel = 'noopener';
+                    const evt = new MouseEvent('click', {
+                        bubbles: true,
+                        cancelable: true,
+                        ctrlKey: true,
+                        metaKey: true
+                    });
+                    a.dispatchEvent(evt);
+                    window.focus();
+                }
+            },
+            {
+                label: 'Open link here',
+                action: () => { window.location.href = url; }
+            },
+            {
+                label: 'Copy link address',
+                action: () => copyText(url)
+            },
+            {
+                label: 'Share link',
+                action: () => {
+                    if (navigator.share) {
+                        navigator.share({
+                            title: title || document.title,
+                            url: url
+                        }).catch(() => {});
+                    } else {
+                        copyText(url);
+                    }
+                }
+            },
+            {
+                label: 'Cancel',
+                action: () => {}
+            }
+        ];
+
+        options.forEach((opt, idx) => {
+            const btn = document.createElement('div');
+            btn.textContent = opt.label;
+            Object.assign(btn.style, {
+                padding: '11px 14px',
+                cursor: 'pointer',
+                borderBottom: idx < options.length - 1 ? '1px solid #2c2c2c' : 'none',
+                color: opt.label === 'Cancel' ? '#ff6b6b' : '#ffffff'
+            });
+
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                opt.action();
+                removeMenu();
+            });
+
+            menu.appendChild(btn);
+        });
+
+        document.body.appendChild(menu);
+    }
+
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('#clint-link-guard-menu')) return;
+
+        removeMenu();
+
+        if (!isVideoPlaying()) return;
+
+        const link = e.target.closest('a[href]');
+        if (!link) return;
+
+        const href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+
+        const linkTitle = link.innerText.trim() || link.getAttribute('title') || '';
+        showCustomMenu(link.href, linkTitle, e.clientX, e.clientY);
+    }, true);
+
+    window.addEventListener('scroll', removeMenu, { passive: true, capture: true });
+})();
