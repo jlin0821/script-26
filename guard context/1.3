@@ -1,1 +1,291 @@
 
+// ==UserScript==
+// @name         Video Playing Link Guard & Context Menu
+// @namespace    http://tampermonkey.net
+// @version      1.3
+// @description  Prevents accidental link clicks while a video is playing and provides link actions, including Android's native share sheet when supported.
+// @match        *://*/*
+// @run-at       document-start
+// @grant        none
+// ==/UserScript==
+
+(function () {
+    'use strict';
+
+    const MENU_ID = 'clint-link-guard-menu';
+    const NOTICE_ID = 'clint-link-guard-notice';
+
+    // Return true when at least one video on the page is actively playing.
+    function isVideoPlaying() {
+        const videos = document.querySelectorAll('video');
+
+        for (let i = 0; i < videos.length; i++) {
+            const video = videos[i];
+
+            if (!video.paused && !video.ended && video.readyState > 2) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Remove the custom link menu, if it is currently visible.
+    function removeMenu() {
+        const existing = document.getElementById(MENU_ID);
+        if (existing) existing.remove();
+    }
+
+    // Show a small status message when an action cannot be completed.
+    function showNotice(message) {
+        const oldNotice = document.getElementById(NOTICE_ID);
+        if (oldNotice) oldNotice.remove();
+
+        const notice = document.createElement('div');
+        notice.id = NOTICE_ID;
+        notice.textContent = message;
+
+        Object.assign(notice.style, {
+            position: 'fixed',
+            left: '50%',
+            bottom: '24px',
+            transform: 'translateX(-50%)',
+            maxWidth: 'calc(100vw - 32px)',
+            padding: '10px 14px',
+            backgroundColor: '#292929',
+            color: '#ffffff',
+            border: '1px solid #555',
+            borderRadius: '8px',
+            boxShadow: '0 4px 14px rgba(0,0,0,0.45)',
+            zIndex: '2147483647',
+            fontFamily: 'sans-serif',
+            fontSize: '13px',
+            textAlign: 'center',
+            pointerEvents: 'none'
+        });
+
+        document.body.appendChild(notice);
+        window.setTimeout(() => notice.remove(), 2600);
+    }
+
+    // Copy is deliberately a separate action from Share.
+    // This function never tries to open the Android share sheet.
+    async function copyText(text) {
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(text);
+            } else {
+                const temp = document.createElement('textarea');
+                temp.value = text;
+                temp.setAttribute('readonly', '');
+                Object.assign(temp.style, {
+                    position: 'fixed',
+                    left: '-9999px',
+                    top: '0'
+                });
+
+                document.body.appendChild(temp);
+                temp.select();
+
+                const copied = document.execCommand('copy');
+                temp.remove();
+
+                if (!copied) throw new Error('Copy command was unsuccessful');
+            }
+
+            showNotice('Link copied');
+        } catch (error) {
+            showNotice('Could not copy the link');
+        }
+    }
+
+    // Use the browser's Web Share API. On Android this normally opens the
+    // Android system share sheet, allowing the user to choose an app.
+    //
+    // IMPORTANT:
+    // - Call navigator.share directly inside the user's menu-button click.
+    // - Do not replace an unavailable Share action with copyText().
+    //   That was the reason Share and Copy behaved identically in some browsers.
+    // - The Web Share API requires browser support, a secure context, and
+    //   a valid user activation. A userscript cannot force the native sheet
+    //   to appear when the browser does not expose this API.
+    function shareLink(url, title) {
+        if (typeof navigator.share !== 'function') {
+            showNotice('Native sharing is not supported by this browser');
+            return;
+        }
+
+        const shareData = {
+            title: title || document.title,
+            text: title || document.title,
+            url: url
+        };
+
+        // Keep this call synchronous with the real menu click so Android
+        // browsers retain the user activation required by Web Share.
+        try {
+            const sharePromise = navigator.share(shareData);
+
+            // Cancellation is normal (the user closed the share sheet).
+            // Other errors are reported without silently copying the URL.
+            if (sharePromise && typeof sharePromise.catch === 'function') {
+                sharePromise.catch((error) => {
+                    if (error && error.name === 'AbortError') return;
+                    showNotice('Could not open the share sheet');
+                });
+            }
+        } catch (error) {
+            showNotice('Could not open the share sheet');
+        }
+    }
+
+    // Build and display the custom link-action menu.
+    function showCustomMenu(url, title, x, y) {
+        removeMenu();
+
+        const menu = document.createElement('div');
+        menu.id = MENU_ID;
+
+        const menuWidth = 240;
+        const menuHeight = 270;
+        const posX = Math.min(x, window.innerWidth - menuWidth - 15);
+        const posY = Math.min(y, window.innerHeight - menuHeight - 15);
+
+        Object.assign(menu.style, {
+            position: 'fixed',
+            left: Math.max(10, posX) + 'px',
+            top: Math.max(10, posY) + 'px',
+            width: menuWidth + 'px',
+            backgroundColor: '#1e1e1e',
+            color: '#ffffff',
+            border: '1px solid #444',
+            borderRadius: '10px',
+            boxShadow: '0 6px 18px rgba(0,0,0,0.6)',
+            zIndex: '2147483647',
+            fontFamily: 'sans-serif',
+            fontSize: '14px',
+            overflow: 'hidden',
+            userSelect: 'none'
+        });
+
+        const header = document.createElement('div');
+        header.textContent = url;
+
+        Object.assign(header.style, {
+            padding: '8px 12px',
+            fontSize: '11px',
+            color: '#aaa',
+            backgroundColor: '#141414',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            borderBottom: '1px solid #333'
+        });
+
+        menu.appendChild(header);
+
+        const options = [
+            {
+                label: 'Open in background tab',
+                action: () => {
+                    const anchor = document.createElement('a');
+                    anchor.href = url;
+                    anchor.target = '_blank';
+                    anchor.rel = 'noopener';
+
+                    const event = new MouseEvent('click', {
+                        bubbles: true,
+                        cancelable: true,
+                        ctrlKey: true,
+                        metaKey: true
+                    });
+
+                    anchor.dispatchEvent(event);
+                    window.focus();
+                }
+            },
+            {
+                label: 'Open link here',
+                action: () => {
+                    window.location.href = url;
+                }
+            },
+            {
+                label: 'Copy link address',
+                action: () => {
+                    copyText(url);
+                }
+            },
+            {
+                // This is intentionally independent from Copy link address.
+                // On Android, supported browsers open the native share sheet.
+                label: 'Share link',
+                action: () => {
+                    shareLink(url, title);
+                }
+            },
+            {
+                label: 'Cancel',
+                action: () => {}
+            }
+        ];
+
+        options.forEach((option, index) => {
+            const button = document.createElement('div');
+            button.textContent = option.label;
+
+            Object.assign(button.style, {
+                padding: '13px 14px',
+                minHeight: '44px',
+                boxSizing: 'border-box',
+                display: 'flex',
+                alignItems: 'center',
+                cursor: 'pointer',
+                borderBottom: index < options.length - 1 ? '1px solid #2c2c2c' : 'none',
+                color: option.label === 'Cancel' ? '#ff6b6b' : '#ffffff',
+                touchAction: 'manipulation'
+            });
+
+            // Use a real click handler: Web Share needs the user's activation.
+            button.addEventListener('click', (event) => {
+                event.stopPropagation();
+                option.action();
+                removeMenu();
+            });
+
+            menu.appendChild(button);
+        });
+
+        document.body.appendChild(menu);
+    }
+
+    // Capture link clicks before the page handles them while video is playing.
+    document.addEventListener('click', function (event) {
+        if (event.target.closest('#' + MENU_ID)) return;
+
+        removeMenu();
+
+        if (!isVideoPlaying()) return;
+
+        const link = event.target.closest('a[href]');
+        if (!link) return;
+
+        const href = link.getAttribute('href');
+
+        // Ignore empty, same-page, and JavaScript links.
+        if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+
+        const linkTitle = link.innerText.trim() || link.getAttribute('title') || '';
+        showCustomMenu(link.href, linkTitle, event.clientX, event.clientY);
+    }, true);
+
+    // Close the menu when the page scrolls.
+    window.addEventListener('scroll', removeMenu, {
+        passive: true,
+        capture: true
+    });
+})();
