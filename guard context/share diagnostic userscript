@@ -1,0 +1,192 @@
+
+// ==UserScript==
+// @name         Clint Native Share Bridge Probe
+// @namespace    share-bridge-probe
+// @version      1.0
+// @description  Inspect browser-injected JavaScript globals for possible native share methods.
+// @match        *://*/*
+// @run-at       document-idle
+// @grant        unsafeWindow
+// @grant        GM_setClipboard
+// ==/UserScript==
+
+(async function () {
+    'use strict';
+
+    // Access the actual page window, not just the userscript sandbox.
+    const page = typeof unsafeWindow !== 'undefined'
+        ? unsafeWindow
+        : window;
+
+    const keywords =
+        /share|send|intent|android|bridge|native|clint|browser|external/i;
+
+    const results = [];
+    const errors = [];
+
+    // Get a baseline from a clean iframe.
+    let baseline = new Set();
+
+    try {
+        const iframe = document.createElement('iframe');
+        iframe.style.display = 'none';
+        document.documentElement.appendChild(iframe);
+
+        baseline = new Set(
+            Object.getOwnPropertyNames(iframe.contentWindow)
+        );
+
+        iframe.remove();
+    } catch (e) {
+        errors.push('Iframe baseline: ' + e.message);
+    }
+
+    // Collect globals that differ from the iframe baseline.
+    const globals = new Set([
+        ...Object.getOwnPropertyNames(page)
+    ]);
+
+    const customGlobals = [...globals].filter(
+        name => !baseline.has(name)
+    );
+
+    results.push('=== CUSTOM GLOBALS ===');
+    results.push(customGlobals.join(', ') || 'None detected');
+
+    // Inspect objects without intentionally invoking getters or methods.
+    function inspectObject(name, obj) {
+        if (!obj) return;
+
+        try {
+            const descriptors = Object.getOwnPropertyDescriptors(obj);
+            const methods = [];
+
+            for (const key of Object.keys(descriptors)) {
+                const descriptor = descriptors[key];
+
+                // Only inspect direct values; do not invoke getters.
+                const value = descriptor.value;
+
+                if (typeof value === 'function') {
+                    methods.push(key);
+
+                    if (keywords.test(key) || keywords.test(name)) {
+                        let source = '';
+
+                        try {
+                            source = Function.prototype.toString
+                                .call(value)
+                                .slice(0, 350);
+                        } catch (e) {}
+
+                        results.push(
+                            `METHOD: ${name}.${key}\n` +
+                            `SOURCE: ${source}\n`
+                        );
+                    }
+                }
+            }
+
+            if (methods.length) {
+                results.push(
+                    `OBJECT: ${name}\nMETHODS: ${methods.join(', ')}`
+                );
+            }
+        } catch (e) {
+            errors.push(name + ': ' + e.message);
+        }
+    }
+
+    results.push('\n=== POSSIBLE BRIDGE METHODS ===');
+
+    // Inspect custom globals first.
+    for (const name of customGlobals) {
+        try {
+            const descriptor =
+                Object.getOwnPropertyDescriptor(page, name);
+
+            if (!descriptor || !('value' in descriptor)) continue;
+
+            const value = descriptor.value;
+
+            if (typeof value === 'function') {
+                inspectObject(name, { [name]: value });
+            } else if (value && typeof value === 'object') {
+                inspectObject(name, value);
+            }
+        } catch (e) {
+            errors.push(name + ': ' + e.message);
+        }
+    }
+
+    // Check common browser objects for additional injected methods.
+    inspectObject('window', page);
+    inspectObject('navigator', page.navigator);
+    inspectObject('document', page.document);
+
+    // Check known-looking global names even if not detected as custom.
+    for (const name of [
+        'Android',
+        'android',
+        'Clint',
+        'clint',
+        'Browser',
+        'browser',
+        'Native',
+        'native',
+        'JSBridge',
+        'bridge',
+        'WebView'
+    ]) {
+        try {
+            const descriptor =
+                Object.getOwnPropertyDescriptor(page, name);
+
+            if (descriptor && 'value' in descriptor) {
+                inspectObject(name, descriptor.value);
+            }
+        } catch (e) {}
+    }
+
+    if (errors.length) {
+        results.push('\n=== INSPECTION ERRORS ===');
+        results.push(errors.join('\n'));
+    }
+
+    results.push(
+        '\n=== END REPORT ===',
+        'No bridge methods were called. This script only inspects.'
+    );
+
+    const report = results.join('\n');
+
+    // Try Tampermonkey clipboard first.
+    try {
+        if (typeof GM_setClipboard === 'function') {
+            GM_setClipboard(report, 'text');
+            alert('Probe report copied. Paste it into ChatGPT.');
+            return;
+        }
+    } catch (e) {}
+
+    // Try browser clipboard.
+    try {
+        await page.navigator.clipboard.writeText(report);
+        alert('Probe report copied. Paste it into ChatGPT.');
+        return;
+    } catch (e) {}
+
+    // Last-resort visible report.
+    const textarea = document.createElement('textarea');
+    textarea.value = report;
+    textarea.style.cssText =
+        'position:fixed;top:5%;left:5%;width:90%;height:85%;' +
+        'z-index:2147483647;background:white;color:black;' +
+        'font-size:12px;';
+
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+
+    alert('Clipboard unavailable. Copy the displayed report manually.');
+})();
