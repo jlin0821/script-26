@@ -1,0 +1,289 @@
+=== CLINT DEEP BRIDGE REPORT ===
+URL: https://m.youtube.com/shorts/YEKzlMI5fOQ
+navigator.share: undefined
+
+=== window.android ===
+-- Prototype level 0 --
+-- Prototype level 1 --
+ACCESSOR: webview [getter=true, setter=false]
+METHOD: constructor
+SOURCE: function Android() { [native code] }
+-- Prototype level 2 --
+METHOD: constructor
+SOURCE: function Object() { [native code] }
+METHOD: __defineGetter__
+SOURCE: function __defineGetter__() { [native code] }
+METHOD: __defineSetter__
+SOURCE: function __defineSetter__() { [native code] }
+METHOD: hasOwnProperty
+SOURCE: function hasOwnProperty() { [native code] }
+METHOD: __lookupGetter__
+SOURCE: function __lookupGetter__() { [native code] }
+METHOD: __lookupSetter__
+SOURCE: function __lookupSetter__() { [native code] }
+METHOD: isPrototypeOf
+SOURCE: function isPrototypeOf() { [native code] }
+METHOD: propertyIsEnumerable
+SOURCE: function propertyIsEnumerable() { [native code] }
+METHOD: toString
+SOURCE: function toString() { [native code] }
+METHOD: valueOf
+SOURCE: function valueOf() { [native code] }
+ACCESSOR: __proto__ [getter=true, setter=true]
+METHOD: toLocaleString
+SOURCE: function toLocaleString() { [native code] }
+
+window.Android: NOT FOUND
+
+=== window.ClintClipboardBridge ===
+-- Prototype level 0 --
+METHOD: readText
+SOURCE: function () { [native code] }
+METHOD: writeClipboardText
+SOURCE: function () { [native code] }
+-- Prototype level 1 --
+METHOD: constructor
+SOURCE: function () { [native code] }
+-- Prototype level 2 --
+METHOD: constructor
+SOURCE: function Object() { [native code] }
+METHOD: __defineGetter__
+SOURCE: function __defineGetter__() { [native code] }
+METHOD: __defineSetter__
+SOURCE: function __defineSetter__() { [native code] }
+METHOD: hasOwnProperty
+SOURCE: function hasOwnProperty() { [native code] }
+METHOD: __lookupGetter__
+SOURCE: function __lookupGetter__() { [native code] }
+METHOD: __lookupSetter__
+SOURCE: function __lookupSetter__() { [native code] }
+METHOD: isPrototypeOf
+SOURCE: function isPrototypeOf() { [native code] }
+METHOD: propertyIsEnumerable
+SOURCE: function propertyIsEnumerable() { [native code] }
+METHOD: toString
+SOURCE: function toString() { [native code] }
+METHOD: valueOf
+SOURCE: function valueOf() { [native code] }
+ACCESSOR: __proto__ [getter=true, setter=true]
+METHOD: toLocaleString
+SOURCE: function toLocaleString() { [native code] }
+
+=== window.ClintUserScriptBridge ===
+-- Prototype level 0 --
+METHOD: abort
+SOURCE: function () { [native code] }
+METHOD: deleteValue
+SOURCE: function () { [native code] }
+METHOD: download
+SOURCE: function () { [native code] }
+METHOD: getValue
+SOURCE: function () { [native code] }
+METHOD: listValues
+SOURCE: function () { [native code] }
+METHOD: notify
+SOURCE: function () { [native code] }
+METHOD: setValue
+SOURCE: function () { [native code] }
+METHOD: xhr
+SOURCE: function () { [native code] }
+-- Prototype level 1 --
+METHOD: constructor
+SOURCE: function () { [native code] }
+-- Prototype level 2 --
+METHOD: constructor
+SOURCE: function Object() { [native code] }
+METHOD: __defineGetter__
+SOURCE: function __defineGetter__() { [native code] }
+METHOD: __defineSetter__
+SOURCE: function __defineSetter__() { [native code] }
+METHOD: hasOwnProperty
+SOURCE: function hasOwnProperty() { [native code] }
+METHOD: __lookupGetter__
+SOURCE: function __lookupGetter__() { [native code] }
+METHOD: __lookupSetter__
+SOURCE: function __lookupSetter__() { [native code] }
+METHOD: isPrototypeOf
+SOURCE: function isPrototypeOf() { [native code] }
+METHOD: propertyIsEnumerable
+SOURCE: function propertyIsEnumerable() { [native code] }
+METHOD: toString
+SOURCE: function toString() { [native code] }
+METHOD: valueOf
+SOURCE: function valueOf() { [native code] }
+ACCESSOR: __proto__ [getter=true, setter=true]
+METHOD: toLocaleString
+SOURCE: function toLocaleString() { [native code] }
+
+=== window.ClintVideoBridge ===
+-- Prototype level 0 --
+METHOD: candidates
+SOURCE: function () { [native code] }
+METHOD: detached
+SOURCE: function () { [native code] }
+METHOD: state
+SOURCE: function () { [native code] }
+-- Prototype level 1 --
+METHOD: constructor
+SOURCE: function () { [native code] }
+-- Prototype level 2 --
+METHOD: constructor
+SOURCE: function Object() { [native code] }
+METHOD: __defineGetter__
+SOURCE: function __defineGetter__() { [native code] }
+METHOD: __defineSetter__
+SOURCE: function __defineSetter__() { [native code] }
+METHOD: hasOwnProperty
+SOURCE: function hasOwnProperty() { [native code] }
+METHOD: __lookupGetter__
+SOURCE: function __lookupGetter__() { [native code] }
+METHOD: __lookupSetter__
+SOURCE: function __lookupSetter__() { [native code] }
+METHOD: isPrototypeOf
+SOURCE: function isPrototypeOf() { [native code] }
+METHOD: propertyIsEnumerable
+SOURCE: function propertyIsEnumerable() { [native code] }
+METHOD: toString
+SOURCE: function toString() { [native code] }
+METHOD: valueOf
+SOURCE: function valueOf() { [native code] }
+ACCESSOR: __proto__ [getter=true, setter=true]
+METHOD: toLocaleString
+SOURCE: function toLocaleString() { [native code] }
+
+=== window.ClintMediaBridge ===
+-- Prototype level 0 --
+METHOD: isEnabled
+SOURCE: function () { [native code] }
+METHOD: report
+SOURCE: function () { [native code] }
+-- Prototype level 1 --
+METHOD: constructor
+SOURCE: function () { [native code] }
+-- Prototype level 2 --
+METHOD: constructor
+SOURCE: function Object() { [native code] }
+METHOD: __defineGetter__
+SOURCE: function __defineGetter__() { [native code] }
+METHOD: __defineSetter__
+SOURCE: function __defineSetter__() { [native code] }
+METHOD: hasOwnProperty
+SOURCE: function hasOwnProperty() { [native code] }
+METHOD: __lookupGetter__
+SOURCE: function __lookupGetter__() { [native code] }
+METHOD: __lookupSetter__
+SOURCE: function __lookupSetter__() { [native code] }
+METHOD: isPrototypeOf
+SOURCE: function isPrototypeOf() { [native code] }
+METHOD: propertyIsEnumerable
+SOURCE: function propertyIsEnumerable() { [native code] }
+METHOD: toString
+SOURCE: function toString() { [native code] }
+METHOD: valueOf
+SOURCE: function valueOf() { [native code] }
+ACCESSOR: __proto__ [getter=true, setter=true]
+METHOD: toLocaleString
+SOURCE: function toLocaleString() { [native code] }
+
+=== window.ClintBackgroundPlaybackBridge ===
+-- Prototype level 0 --
+METHOD: onMediaInfo
+SOURCE: function () { [native code] }
+METHOD: onMediaState
+SOURCE: function () { [native code] }
+-- Prototype level 1 --
+METHOD: constructor
+SOURCE: function () { [native code] }
+-- Prototype level 2 --
+METHOD: constructor
+SOURCE: function Object() { [native code] }
+METHOD: __defineGetter__
+SOURCE: function __defineGetter__() { [native code] }
+METHOD: __defineSetter__
+SOURCE: function __defineSetter__() { [native code] }
+METHOD: hasOwnProperty
+SOURCE: function hasOwnProperty() { [native code] }
+METHOD: __lookupGetter__
+SOURCE: function __lookupGetter__() { [native code] }
+METHOD: __lookupSetter__
+SOURCE: function __lookupSetter__() { [native code] }
+METHOD: isPrototypeOf
+SOURCE: function isPrototypeOf() { [native code] }
+METHOD: propertyIsEnumerable
+SOURCE: function propertyIsEnumerable() { [native code] }
+METHOD: toString
+SOURCE: function toString() { [native code] }
+METHOD: valueOf
+SOURCE: function valueOf() { [native code] }
+ACCESSOR: __proto__ [getter=true, setter=true]
+METHOD: toLocaleString
+SOURCE: function toLocaleString() { [native code] }
+
+=== window.BottomNavBridge ===
+-- Prototype level 0 --
+METHOD: onBottomNavDetected
+SOURCE: function () { [native code] }
+-- Prototype level 1 --
+METHOD: constructor
+SOURCE: function () { [native code] }
+-- Prototype level 2 --
+METHOD: constructor
+SOURCE: function Object() { [native code] }
+METHOD: __defineGetter__
+SOURCE: function __defineGetter__() { [native code] }
+METHOD: __defineSetter__
+SOURCE: function __defineSetter__() { [native code] }
+METHOD: hasOwnProperty
+SOURCE: function hasOwnProperty() { [native code] }
+METHOD: __lookupGetter__
+SOURCE: function __lookupGetter__() { [native code] }
+METHOD: __lookupSetter__
+SOURCE: function __lookupSetter__() { [native code] }
+METHOD: isPrototypeOf
+SOURCE: function isPrototypeOf() { [native code] }
+METHOD: propertyIsEnumerable
+SOURCE: function propertyIsEnumerable() { [native code] }
+METHOD: toString
+SOURCE: function toString() { [native code] }
+METHOD: valueOf
+SOURCE: function valueOf() { [native code] }
+ACCESSOR: __proto__ [getter=true, setter=true]
+METHOD: toLocaleString
+SOURCE: function toLocaleString() { [native code] }
+
+=== window.BlobDownloadBridge ===
+-- Prototype level 0 --
+METHOD: onError
+SOURCE: function () { [native code] }
+METHOD: receiveBlob
+SOURCE: function () { [native code] }
+-- Prototype level 1 --
+METHOD: constructor
+SOURCE: function () { [native code] }
+-- Prototype level 2 --
+METHOD: constructor
+SOURCE: function Object() { [native code] }
+METHOD: __defineGetter__
+SOURCE: function __defineGetter__() { [native code] }
+METHOD: __defineSetter__
+SOURCE: function __defineSetter__() { [native code] }
+METHOD: hasOwnProperty
+SOURCE: function hasOwnProperty() { [native code] }
+METHOD: __lookupGetter__
+SOURCE: function __lookupGetter__() { [native code] }
+METHOD: __lookupSetter__
+SOURCE: function __lookupSetter__() { [native code] }
+METHOD: isPrototypeOf
+SOURCE: function isPrototypeOf() { [native code] }
+METHOD: propertyIsEnumerable
+SOURCE: function propertyIsEnumerable() { [native code] }
+METHOD: toString
+SOURCE: function toString() { [native code] }
+METHOD: valueOf
+SOURCE: function valueOf() { [native code] }
+ACCESSOR: __proto__ [getter=true, setter=true]
+METHOD: toLocaleString
+SOURCE: function toLocaleString() { [native code] }
+
+=== END REPORT ===
+No native methods were executed.
