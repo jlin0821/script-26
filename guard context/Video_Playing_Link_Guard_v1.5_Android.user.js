@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Video Playing Link Guard & Context Menu
 // @namespace    http://tampermonkey.net
-// @version      1.5
-// @description  Prevents accidental link clicks while a video is playing and provides separate actions for the clicked link and current page.
+// @version      1.6
+// @description  Prevents accidental link clicks while a video is playing and provides open and copy actions for links and the current page.
 // @match        *://*/*
 // @run-at       document-start
 // @grant        none
@@ -70,28 +70,6 @@
         }
     }
 
-    // Uses Web Share API. Supported Android browsers normally open the
-    // Android system share sheet. This is not a direct Clint-native API.
-    function shareLink(url, title) {
-        if (typeof navigator.share !== 'function') {
-            showNotice('Native sharing is not supported by this browser');
-            return;
-        }
-
-        try {
-            // Call directly from the menu click handler to preserve user activation.
-            const result = navigator.share({ title: title || document.title, url: url });
-            if (result && typeof result.catch === 'function') {
-                result.catch((error) => {
-                    if (error && error.name === 'AbortError') return;
-                    showNotice('Could not open the share sheet');
-                });
-            }
-        } catch (error) {
-            showNotice('Could not open the share sheet');
-        }
-    }
-
     function showCustomMenu(targetUrl, targetTitle, x, y) {
         removeMenu();
 
@@ -99,7 +77,7 @@
         menu.id = MENU_ID;
 
         const menuWidth = 250;
-        const menuHeight = 360;
+        const menuHeight = 300;
         const posX = Math.min(x, window.innerWidth - menuWidth - 15);
         const posY = Math.min(y, window.innerHeight - menuHeight - 15);
 
@@ -125,7 +103,6 @@
         menu.appendChild(header);
 
         const currentUrl = window.location.href;
-        const currentTitle = document.title;
 
         const options = [
             {
@@ -143,9 +120,7 @@
             },
             { label: 'Open here', action: () => { window.location.href = targetUrl; } },
             { label: 'Copy', action: () => { copyText(targetUrl, 'Copied'); } },
-            { label: 'Share', action: () => { shareLink(targetUrl, targetTitle); } },
             { label: 'Copy page', action: () => { copyText(currentUrl, 'Page copied'); } },
-            { label: 'Share page', action: () => { shareLink(currentUrl, currentTitle); } },
             { label: 'Cancel', action: () => {} }
         ];
 
