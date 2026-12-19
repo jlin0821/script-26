@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Video Playing Link Guard & Context Menu
 // @namespace    http://tampermonkey.net
-// @version      1.6
-// @description  Prevents accidental link clicks while a video is playing and provides open and copy actions for links and the current page.
+// @version      1.7
+// @description  Guards link clicks only while an audible video is playing; leaves native mobile link previews alone.
 // @match        *://*/*
 // @run-at       document-start
 // @grant        none
@@ -18,6 +18,15 @@
         const videos = document.querySelectorAll('video');
         for (let i = 0; i < videos.length; i++) {
             const video = videos[i];
+
+            // Muted or zero-volume playback should not activate the link guard.
+            if (video.muted || video.volume === 0) continue;
+
+            // Use only explicit browser signals that an audio track is absent.
+            // These properties are not supported in every browser/WebView.
+            if (typeof video.mozHasAudio === 'boolean' && !video.mozHasAudio) continue;
+            if (video.audioTracks && video.audioTracks.length === 0) continue;
+
             if (!video.paused && !video.ended && video.readyState > 2) return true;
         }
         return false;
@@ -145,6 +154,8 @@
         document.body.appendChild(menu);
     }
 
+    // Handle ordinary click navigation only. Do not intercept touchstart,
+    // contextmenu, or long-press gestures: mobile browsers own native link previews.
     document.addEventListener('click', function (event) {
         if (event.target.closest('#' + MENU_ID)) return;
         removeMenu();
