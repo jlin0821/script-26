@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         a ytbeClint Mobile Weighted Speed & Seek HUD
 // @namespace    http://tampermonkey.net
-// @version      2.34
+// @version      2.35
 // @description  Mobile speed/seek HUD with capped stress display, codec readout, buffer estimates and color-coded decode history
 // @match        *://*/*
 // @grant        none
@@ -18,7 +18,9 @@ const MIN_SPEED = 0.1;
 const MAX_SPEED = 16.0;
 const STORAGE_KEY = 'vsc_speed:';
 
-const MIN_STAMP_RATIO = 0.35;
+const MIN_STAMP_RATIO = 4.00;
+const SKEW_SENSITIVITY = 1.8;
+const PEAK_STAR_RATIO = 8.50;
 
 // Display cap only. Actual stress remains uncapped.
 const MAX_DISPLAY_STRESS = 4.00;
@@ -55,6 +57,7 @@ let lastOverlaySyncMs = 0;
 let lastNeedleUpdateMs = 0;
 let lastBufSignature = '';
 let lastDecodeText = '';
+let lastStressRatio = 0;
 let lastCodecText = '';
 
 let activeVideoRef = null;
@@ -121,28 +124,38 @@ try {
 // SECTION 3: STRESS COLORING
 // ============================================================
 
-function getRainbowStyle(ratio) {
+function getSkewedIntensity(stressRatio) {
+    if (stressRatio <= MIN_STAMP_RATIO) return 0;
 
-    const displayRatio = Math.min(
-        MAX_DISPLAY_STRESS,
-        Math.max(0, ratio)
+    const excess = stressRatio - MIN_STAMP_RATIO;
+
+    // Logarithmic curve: fast rise after 4.00, then compresses outliers.
+    const t = 1 - Math.exp(
+        -excess / (1 / SKEW_SENSITIVITY * 2.5)
     );
 
-    const norm = Math.max(
-        0,
-        Math.min(1,
-            (displayRatio - MIN_STAMP_RATIO) /
-            (MAX_DISPLAY_STRESS - MIN_STAMP_RATIO)
-        )
-    );
+    return Math.min(1, Math.max(0, t));
+}
 
-    const hue = (195 - norm * 215 + 360) % 360;
-    const lightness = 52 + norm * 12;
+function getRainbowStyle(stressRatio) {
+    const norm = getSkewedIntensity(stressRatio);
 
-    const color =
-        `hsl(${hue.toFixed(0)}, 100%, ${lightness.toFixed(0)}%)`;
+    if (norm === 0) {
+        return {
+            color: 'hsla(210, 15%, 45%, 0.30)',
+            norm: 0
+        };
+    }
 
-    return { color, norm };
+    // Skewed gradient: yellow-gold -> orange -> red -> hot magenta.
+    const hue = (50 - norm * 80 + 360) % 360;
+    const saturation = 85 + norm * 15;
+    const lightness = 56 - norm * 10;
+
+    return {
+        color: `hsl(${hue.toFixed(0)}, ${saturation.toFixed(0)}%, ${lightness.toFixed(0)}%)`,
+        norm
+    };
 }
 
 // ============================================================
@@ -532,7 +545,7 @@ function updateBottomReadout(video) {
     );
 
     stressSpan.style.color =
-        getRainbowStyle(stressValue).color;
+        getRainbowStyle(lastStressRatio).color;
 
     stressSpan.textContent = lastDecodeText
         ? lastDecodeText.replace(/^.*?(r:[\d.]+★?)/, '$1')
@@ -563,6 +576,7 @@ function clearDecodeHotspots() {
     pendingVideoBytes = 0;
     lastBufSignature = '';
     lastDecodeText = '';
+    lastStressRatio = 0;
 
     if (els && els.bufLayer) {
         els.bufLayer.replaceChildren();
@@ -651,6 +665,7 @@ function sampleDecodeStream(explicitVideo = null, force = false) {
 
     // Actual stress is NOT capped.
     const stressRatio = (mb / deltaSec) / megapixels;
+    lastStressRatio = stressRatio;
 
     const stamped = stressRatio >= MIN_STAMP_RATIO;
 
@@ -663,8 +678,8 @@ function sampleDecodeStream(explicitVideo = null, force = false) {
     lastDecodeText =
         `${h}p ${sizeText}/${deltaSec.toFixed(1)}s ` +
         `r:${displayedStress.toFixed(2)}` +
-        `${stressRatio >= MAX_DISPLAY_STRESS ? '+' : ''}` +
-        `${stamped ? '★' : ''}`;
+        `${stressRatio > MAX_DISPLAY_STRESS ? '+' : ''}` +
+        `${stressRatio >= PEAK_STAR_RATIO ? '★' : ''}`;
 
     updateBottomReadout(video);
 
@@ -1528,19 +1543,16 @@ function bindBarScrubOrHoldDrag(barEl) {
 
         clearHold();
 
-        if (barMode === 'speed') {
-            holdTimer = setTimeout(() => {
-                if (activePointerId === e.pointerId &&
-                    barMode === 'speed') {
-
-                    mode = 'drag-hud';
-                    startY = e.clientY;
-                    startOffsetY = hudOffsetY;
-
-                    applyHudTransform(true);
-                }
-            }, 360);
-        }
+        // Long-press works in both modes: horizontal movement scrubs,
+        // while a stationary hold followed by vertical movement repositions HUD.
+        holdTimer = setTimeout(() => {
+            if (activePointerId === e.pointerId && mode === 'scrub') {
+                mode = 'drag-hud';
+                startY = e.clientY;
+                startOffsetY = hudOffsetY;
+                applyHudTransform(true);
+            }
+        }, 360);
     });
 
     barEl.addEventListener('pointermove', (e) => {
@@ -1549,8 +1561,7 @@ function bindBarScrubOrHoldDrag(barEl) {
             return;
         }
 
-        if (mode === 'drag-hud' &&
-            barMode === 'speed') {
+        if (mode === 'drag-hud') {
 
             const deltaY = e.clientY - startY;
 
@@ -1597,6 +1608,78 @@ function bindBarScrubOrHoldDrag(barEl) {
 }
 
 // ============================================================
+// SECTION 24B: MINIMIZED HUD POSITION DRAG
+// ============================================================
+
+function bindMinimizedBadgeDrag(badgeEl) {
+    let activePointerId = null;
+    let holdTimer = null;
+    let dragging = false;
+    let startY = 0;
+    let startOffsetY = 0;
+
+    const clearHold = () => {
+        if (holdTimer) clearTimeout(holdTimer);
+        holdTimer = null;
+    };
+
+    badgeEl.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+
+        // In full mode, retain the normal tap-to-switch behavior.
+        if (!isHudMinimized) {
+            toggleBarMode();
+            return;
+        }
+
+        activePointerId = e.pointerId;
+        dragging = false;
+        startY = e.clientY;
+        startOffsetY = hudOffsetY;
+
+        try {
+            badgeEl.setPointerCapture(e.pointerId);
+        } catch (_) {}
+
+        holdTimer = setTimeout(() => {
+            if (activePointerId === e.pointerId && isHudMinimized) {
+                dragging = true;
+                applyHudTransform(true);
+            }
+        }, 360);
+    });
+
+    badgeEl.addEventListener('pointermove', (e) => {
+        if (activePointerId !== e.pointerId || !dragging) return;
+
+        const minOffset = -(window.innerHeight - 64);
+        hudOffsetY = Math.max(
+            minOffset,
+            Math.min(0, startOffsetY + e.clientY - startY)
+        );
+
+        applyHudTransform(false);
+    });
+
+    const release = (e) => {
+        if (activePointerId !== e.pointerId) return;
+
+        clearHold();
+
+        if (!dragging) {
+            // A short tap restores the full HUD and switches bar mode.
+            toggleBarMode();
+        }
+
+        activePointerId = null;
+        dragging = false;
+    };
+
+    badgeEl.addEventListener('pointerup', release);
+    badgeEl.addEventListener('pointercancel', release);
+}
+
+// ============================================================
 // SECTION 25: MAIN ANIMATION LOOP
 // ============================================================
 
@@ -1639,10 +1722,7 @@ function init() {
 
     applyHudTransform(false);
 
-    els.val.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        toggleBarMode();
-    });
+    bindMinimizedBadgeDrag(els.val);
 
     bindSwapTapAndHold(els.seekMinus, -1);
     bindSwapTapAndHold(els.seekPlus, 1);
