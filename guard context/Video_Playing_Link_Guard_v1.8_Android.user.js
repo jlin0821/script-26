@@ -128,6 +128,26 @@
                 }
             },
             { label: 'Open here', action: () => { window.location.href = targetUrl; } },
+            {
+                label: 'Open in Chrome',
+                action: () => {
+                    try {
+                        const url = new URL(targetUrl);
+                        if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+                            showNotice('Chrome can only open web links');
+                            return;
+                        }
+
+                        // Android intent URL requests Chrome without changing normal link handling.
+                        const intentUrl = 'intent://' + url.host + url.pathname + url.search + url.hash +
+                            '#Intent;scheme=' + url.protocol.slice(0, -1) +
+                            ';package=com.android.chrome;end';
+                        window.location.href = intentUrl;
+                    } catch (error) {
+                        showNotice('Could not open in Chrome');
+                    }
+                }
+            },
             { label: 'Copy', action: () => { copyText(targetUrl, 'Copied'); } },
             { label: 'Copy page', action: () => { copyText(currentUrl, 'Page copied'); } },
             { label: 'Cancel', action: () => {} }
