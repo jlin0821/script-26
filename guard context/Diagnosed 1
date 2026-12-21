@@ -1,0 +1,46 @@
+CLINT BROWSER DIAGNOSTIC 1.0
+URL: https://m.youtube.com/@ArchitectLeo/shorts
+User agent: Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36
+Touch points: 5
+Timestamp: 2026-12-21T04:35:34.396Z
+--- EVENT LOG ---
+[8:35:25 PM] PANEL CREATED {"url":"https://m.youtube.com/shorts/daqCC3_wabI","readyState":"complete"}
+[8:35:25 PM] INITIAL VIDEO SNAPSHOT [{"index":0,"paused":false,"ended":false,"muted":false,"volume":1,"currentTime":0.7,"readyState":4,"hasAudioTrackInfo":false,"audioTrackCount":"not exposed"}]
+[8:35:25 PM] EVENT LISTENERS INSTALLED
+[8:35:26 PM] POINTERDOWN capture {"target":{"tag":"A","link":"https://m.youtube.com/@ArchitectLeo/shorts","text":"@ArchitectLeo"},"pointerType":"touch","defaultPreventedAtCapture":false}
+[8:35:26 PM] TOUCHSTART capture {"target":{"tag":"A","link":"https://m.youtube.com/@ArchitectLeo/shorts","text":"@ArchitectLeo"},"defaultPreventedAtCapture":false}
+[8:35:26 PM] POINTERUP capture {"target":{"tag":"A","link":"https://m.youtube.com/@ArchitectLeo/shorts","text":"@ArchitectLeo"},"pointerType":"touch","defaultPreventedAtCapture":false}
+[8:35:26 PM] TOUCHEND capture {"target":{"tag":"A","link":"https://m.youtube.com/@ArchitectLeo/shorts","text":"@ArchitectLeo"},"defaultPreventedAtCapture":false}
+[8:35:26 PM] CLICK capture {"target":{"tag":"A","link":"https://m.youtube.com/@ArchitectLeo/shorts","text":"@ArchitectLeo"},"pointerType":"touch","defaultPreventedAtCapture":false}
+[8:35:28 PM] MEDIA PLAY {"tag":"VIDEO","muted":false,"volume":1}
+[8:35:30 PM] POINTERDOWN capture {"target":{"tag":"A","link":"https://m.youtube.com/@ArchitectLeo/shorts","text":"@ArchitectLeo"},"pointerType":"touch","defaultPreventedAtCapture":false}
+[8:35:30 PM] TOUCHSTART capture {"target":{"tag":"A","link":"https://m.youtube.com/@ArchitectLeo/shorts","text":"@ArchitectLeo"},"defaultPreventedAtCapture":false}
+[8:35:30 PM] POINTERUP capture {"target":{"tag":"A","link":"https://m.youtube.com/@ArchitectLeo/shorts","text":"@ArchitectLeo"},"pointerType":"touch","defaultPreventedAtCapture":false}
+[8:35:30 PM] TOUCHEND capture {"target":{"tag":"A","link":"https://m.youtube.com/@ArchitectLeo/shorts","text":"@ArchitectLeo"},"defaultPreventedAtCapture":false}
+[8:35:30 PM] CLICK capture {"target":{"tag":"A","link":"https://m.youtube.com/@ArchitectLeo/shorts","text":"@ArchitectLeo"},"pointerType":"touch","defaultPreventedAtCapture":false}
+[8:35:32 PM] POINTERDOWN capture {"target":{"tag":"BUTTON","link":null,"text":"Copy report"},"pointerType":"touch","defaultPreventedAtCapture":false}
+[8:35:32 PM] TOUCHSTART capture {"target":{"tag":"BUTTON","link":null,"text":"Copy report"},"defaultPreventedAtCapture":false}
+[8:35:32 PM] POINTERUP capture {"target":{"tag":"BUTTON","link":null,"text":"Copy report"},"pointerType":"touch","defaultPreventedAtCapture":false}
+[8:35:32 PM] TOUCHEND capture {"target":{"tag":"BUTTON","link":null,"text":"Copy report"},"defaultPreventedAtCapture":false}
+[8:35:32 PM] CLICK capture {"target":{"tag":"BUTTON","link":null,"text":"Copy report"},"pointerType":"touch","defaultPreventedAtCapture":false}
+[8:35:32 PM] CLICK after handlers {"defaultPrevented":false,"target":{"tag":"BUTTON","link":null,"text":"Copy report"}}
+[8:35:32 PM] Report copied to clipboard
+[8:35:34 PM] POINTERDOWN capture {"target":{"tag":"BUTTON","link":null,"text":"Copy report"},"pointerType":"touch","defaultPreventedAtCapture":false}
+[8:35:34 PM] TOUCHSTART capture {"target":{"tag":"BUTTON","link":null,"text":"Copy report"},"defaultPreventedAtCapture":false}
+[8:35:34 PM] POINTERUP capture {"target":{"tag":"BUTTON","link":null,"text":"Copy report"},"pointerType":"touch","defaultPreventedAtCapture":false}
+[8:35:34 PM] TOUCHEND capture {"target":{"tag":"BUTTON","link":null,"text":"Copy report"},"defaultPreventedAtCapture":false}
+[8:35:34 PM] CLICK capture {"target":{"tag":"BUTTON","link":null,"text":"Copy report"},"pointerType":"touch","defaultPreventedAtCapture":false}
+--- CURRENT VIDEOS ---
+[
+  {
+    "index": 0,
+    "paused": true,
+    "ended": false,
+    "muted": false,
+    "volume": 1,
+    "currentTime": 0,
+    "readyState": 0,
+    "hasAudioTrackInfo": false,
+    "audioTrackCount": "not exposed"
+  }
+]
