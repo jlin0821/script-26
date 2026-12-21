@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Video Playing Link Guard & Context Menu (Clint)
 // @namespace    http://tampermonkey.net
-// @version      2.4
-// @description  Namespaced keypad guard with video-gate diagnostics for Clint Browser.
+// @version      2.5
+// @description  TrustedHTML-safe keypad link guard for Clint Browser; 0 above scroll, anchored near tap.
 // @match        *://*/*
 // @run-at       document-end
 // @grant        none
@@ -10,10 +10,6 @@
 
 (function () {
     'use strict';
-
-    // Set FORCE_MENU = true to bypass the video gate and confirm the popup renders.
-    const FORCE_MENU = false;
-    const SHOW_GATE_REASON = true;
 
     const RUN_TAG = 'lg_' + Math.random().toString(36).slice(2, 8);
     const POPUP_ID = RUN_TAG + '_popup';
@@ -30,20 +26,18 @@
         return document.body || document.documentElement || null;
     }
 
-    function checkVideoGate() {
+    function isVideoPlaying() {
         const vids = document.querySelectorAll('video');
-        if (!vids.length) return { ok: false, reason: 'no-video' };
-
         for (let i = 0; i < vids.length; i++) {
             const v = vids[i];
             if (v.muted || v.volume === 0) continue;
             if (typeof v.mozHasAudio === 'boolean' && !v.mozHasAudio) continue;
             if (v.audioTracks && v.audioTracks.length === 0) continue;
             if (!v.paused && !v.ended && (v.readyState >= 1 || v.currentTime > 0)) {
-                return { ok: true, reason: 'playing' };
+                return true;
             }
         }
-        return { ok: false, reason: 'muted-or-paused' };
+        return false;
     }
 
     function clearPopup() {
@@ -102,9 +96,6 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.setAttribute('aria-label', cfg.key);
-        btn.innerHTML =
-            `<span style="font-size:11px;opacity:.7;line-height:1">${cfg.key}</span>` +
-            `<span style="font-size:25px;line-height:1.2">${cfg.icon}</span>`;
         Object.assign(btn.style, {
             width: '60px', height: '60px', border: '1px solid #3b3b3b',
             borderRadius: '50%', background: '#292929', color: '#fff',
@@ -112,6 +103,16 @@
             alignItems: 'center', gap: '2px', cursor: 'pointer',
             touchAction: 'manipulation', padding: '0'
         });
+
+        const numSpan = document.createElement('span');
+        numSpan.textContent = cfg.key;
+        Object.assign(numSpan.style, { fontSize: '11px', opacity: '0.7', lineHeight: '1' });
+
+        const iconSpan = document.createElement('span');
+        iconSpan.textContent = cfg.icon;
+        Object.assign(iconSpan.style, { fontSize: '25px', lineHeight: '1.2' });
+
+        btn.append(numSpan, iconSpan);
         btn.addEventListener('click', (ev) => {
             ev.preventDefault();
             ev.stopPropagation();
@@ -200,7 +201,7 @@
         });
 
         const hdr = document.createElement('div');
-        hdr.textContent = title ? `${title} — ${href}` : href;
+        hdr.textContent = title ? title + ' — ' + href : href;
         Object.assign(hdr.style, {
             padding: '7px 8px', marginBottom: '8px', fontSize: '10px', color: '#aaa',
             backgroundColor: '#141414', whiteSpace: 'nowrap',
@@ -244,11 +245,7 @@
         const rawHref = link.getAttribute('href');
         if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:')) return;
 
-        const gate = checkVideoGate();
-        if (!FORCE_MENU && !gate.ok) {
-            if (SHOW_GATE_REASON) showToast('Guard skipped: ' + gate.reason);
-            return;
-        }
+        if (!isVideoPlaying()) return;
 
         ev.preventDefault();
         ev.stopPropagation();
