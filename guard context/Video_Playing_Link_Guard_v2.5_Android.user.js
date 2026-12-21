@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Video Playing Link Guard & Context Menu (Clint)
 // @namespace    http://tampermonkey.net
-// @version      2.5
-// @description  TrustedHTML-safe keypad link guard for Clint Browser; 0 above scroll, anchored near tap.
+// @version      2.6
+// @description  TrustedHTML-safe keypad link guard; 0.3 alpha black menu, 0 hidden above scroll.
 // @match        *://*/*
 // @run-at       document-end
 // @grant        none
@@ -57,8 +57,8 @@
         Object.assign(toast.style, {
             position: 'fixed', left: '50%', bottom: '20px',
             transform: 'translateX(-50%)', maxWidth: 'calc(100vw - 24px)',
-            padding: '8px 12px', backgroundColor: '#222', color: '#fff',
-            border: '1px solid #666', borderRadius: '8px',
+            padding: '8px 12px', backgroundColor: 'rgba(0, 0, 0, 0.85)', color: '#fff',
+            border: '1px solid rgba(255, 255, 255, 0.35)', borderRadius: '8px',
             zIndex: '2147483647', fontFamily: 'sans-serif',
             fontSize: '12px', pointerEvents: 'none'
         });
@@ -97,16 +97,17 @@
         btn.type = 'button';
         btn.setAttribute('aria-label', cfg.key);
         Object.assign(btn.style, {
-            width: '60px', height: '60px', border: '1px solid #3b3b3b',
-            borderRadius: '50%', background: '#292929', color: '#fff',
+            width: '60px', height: '60px',
+            border: '1px solid rgba(255, 255, 255, 0.28)',
+            borderRadius: '50%', background: 'rgba(20, 20, 20, 0.85)', color: '#fff',
             display: 'flex', flexDirection: 'column', justifyContent: 'center',
             alignItems: 'center', gap: '2px', cursor: 'pointer',
-            touchAction: 'manipulation', padding: '0'
+            touchAction: 'manipulation', padding: '0', flexShrink: '0'
         });
 
         const numSpan = document.createElement('span');
         numSpan.textContent = cfg.key;
-        Object.assign(numSpan.style, { fontSize: '11px', opacity: '0.7', lineHeight: '1' });
+        Object.assign(numSpan.style, { fontSize: '11px', opacity: '0.75', lineHeight: '1' });
 
         const iconSpan = document.createElement('span');
         iconSpan.textContent = cfg.icon;
@@ -182,7 +183,7 @@
         popup.setAttribute(URL_ATTR, href);
 
         const w = Math.min(228, window.innerWidth - 20);
-        const h = Math.min(265, window.innerHeight - 20);
+        const h = Math.min(235, window.innerHeight - 20);
         const px = (Number.isFinite(x) && x > 0) ? x : (lastTap ? lastTap.x : window.innerWidth / 2);
         const py = (Number.isFinite(y) && y > 0) ? y : (lastTap ? lastTap.y : window.innerHeight / 2);
 
@@ -192,20 +193,25 @@
         Object.assign(popup.style, {
             position: 'fixed', left: left + 'px', top: top + 'px',
             width: w + 'px', height: h + 'px',
-            backgroundColor: '#171717', color: '#fff',
-            border: '1px solid #444', borderRadius: '16px',
-            boxShadow: '0 6px 18px rgba(0,0,0,0.6)', zIndex: '2147483647',
+            backgroundColor: 'rgba(0, 0, 0, 0.3)', color: '#fff',
+            border: '1px solid rgba(255, 255, 255, 0.25)', borderRadius: '16px',
+            boxShadow: '0 6px 18px rgba(0, 0, 0, 0.45)', zIndex: '2147483647',
             fontFamily: 'sans-serif', fontSize: '14px',
             overflowY: 'auto', overflowX: 'hidden',
-            userSelect: 'none', padding: '10px', boxSizing: 'border-box'
+            overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch',
+            touchAction: 'pan-y', userSelect: 'none',
+            padding: '10px', boxSizing: 'border-box'
         });
+
+        // Keep touch-scroll inside the keypad from triggering page gestures.
+        popup.addEventListener('touchmove', (ev) => { ev.stopPropagation(); }, { passive: true });
 
         const hdr = document.createElement('div');
         hdr.textContent = title ? title + ' — ' + href : href;
         Object.assign(hdr.style, {
-            padding: '7px 8px', marginBottom: '8px', fontSize: '10px', color: '#aaa',
-            backgroundColor: '#141414', whiteSpace: 'nowrap',
-            overflow: 'hidden', textOverflow: 'ellipsis', borderBottom: '1px solid #333'
+            padding: '7px 8px', marginBottom: '8px', fontSize: '10px', color: '#ddd',
+            backgroundColor: 'rgba(0, 0, 0, 0.35)', whiteSpace: 'nowrap',
+            overflow: 'hidden', textOverflow: 'ellipsis', borderBottom: '1px solid rgba(255, 255, 255, 0.2)'
         });
         popup.appendChild(hdr);
 
@@ -225,7 +231,15 @@
         popup.appendChild(grid);
 
         root.appendChild(popup);
-        popup.scrollTop = zeroRow.offsetHeight + 8;
+
+        const scrollToGrid = () => {
+            const offset = zeroRow.offsetHeight + 8;
+            if (offset > 0) popup.scrollTop = offset;
+        };
+        requestAnimationFrame(() => {
+            scrollToGrid();
+            window.setTimeout(scrollToGrid, 50);
+        });
     }
 
     document.addEventListener('click', (ev) => {
