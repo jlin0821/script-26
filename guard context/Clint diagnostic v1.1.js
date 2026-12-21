@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         Clint Multi-Probe Guard
+// @name         Clint Multi-Probe Guard (Copyable)
 // @namespace    http://tampermonkey.net
-// @version      1.0-mp
-// @description  Single-pass multi-probe for Clint Browser: verifies injection, DOM mount, click capture, video state, and frame context.
+// @version      1.1-mp
+// @description  Same multi-probe as 1.0-mp, with selectable text, Copy button, and inline fallback box.
 // @match        *://*/*
 // @run-at       document-end
 // @grant        none
@@ -23,6 +23,63 @@
         lastError: 'none'
     };
 
+    function formatHudLine() {
+        return `${STATE.frame} c:${STATE.clicks} l:${STATE.links} g:${STATE.gatedOut} m:${STATE.mounted} | ${STATE.lastReason} | err:${STATE.lastError}`;
+    }
+
+    function copyFallback(text, host) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(text).then(() => {
+                setStatus('copied');
+            }).catch(() => {
+                legacyCopy(text, host);
+            });
+        } else {
+            legacyCopy(text, host);
+        }
+    }
+
+    function legacyCopy(text, host) {
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+            (document.body || document.documentElement).appendChild(ta);
+            ta.focus();
+            ta.select();
+            const ok = document.execCommand('copy');
+            ta.remove();
+            if (ok) {
+                setStatus('copied');
+                return;
+            }
+        } catch (_) {}
+        showInlineCopyBox(text, host);
+    }
+
+    function setStatus(msg) {
+        const st = document.getElementById(TAG + '_st');
+        if (st) st.textContent = msg;
+    }
+
+    function showInlineCopyBox(text, host) {
+        const id = TAG + '_raw';
+        let box = document.getElementById(id);
+        if (!box) {
+            box = document.createElement('textarea');
+            box.id = id;
+            box.readOnly = true;
+            box.rows = 2;
+            box.style.cssText = 'display:block;width:100%;margin-top:4px;font:11px monospace;background:#111;color:#fff;border:1px solid #888;user-select:text;-webkit-user-select:text';
+            (host || document.getElementById(TAG) || document.body).appendChild(box);
+        }
+        box.value = text;
+        box.focus();
+        box.select();
+        setStatus('select/long-press');
+    }
+
     function mountHud() {
         const root = document.body || document.documentElement;
         if (!root) return null;
@@ -32,16 +89,36 @@
             hud.id = TAG;
             Object.assign(hud.style, {
                 position: 'fixed', left: '6px', top: '6px',
-                padding: '4px 7px', background: 'rgba(0,0,0,0.85)',
+                padding: '4px 7px', background: 'rgba(0,0,0,0.9)',
                 color: '#0f0', border: '1px solid #0f0', borderRadius: '6px',
                 font: '11px/1.25 monospace', zIndex: '2147483647',
-                maxWidth: '94vw', whiteSpace: 'nowrap', overflow: 'hidden',
-                textOverflow: 'ellipsis', pointerEvents: 'none'
+                maxWidth: '95vw', pointerEvents: 'auto',
+                userSelect: 'text', webkitUserSelect: 'text'
             });
+
+            const txt = document.createElement('span');
+            txt.id = TAG + '_txt';
+            txt.style.cssText = 'user-select:text;-webkit-user-select:text;word-break:break-all';
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = 'Copy';
+            btn.style.cssText = 'margin-left:6px;padding:1px 6px;background:#222;color:#0f0;border:1px solid #0f0;border-radius:4px;font:10px monospace';
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                copyFallback(formatHudLine(), hud);
+            }, true);
+
+            const st = document.createElement('span');
+            st.id = TAG + '_st';
+            st.style.cssText = 'margin-left:5px;color:#ff0;font-size:10px';
+
+            hud.append(txt, btn, st);
             root.appendChild(hud);
         }
-        hud.textContent =
-            `${STATE.frame} c:${STATE.clicks} l:${STATE.links} g:${STATE.gatedOut} m:${STATE.mounted} | ${STATE.lastReason} | err:${STATE.lastError}`;
+        const txt = document.getElementById(TAG + '_txt');
+        if (txt) txt.textContent = formatHudLine();
         return hud;
     }
 
@@ -79,9 +156,9 @@
             top: Math.max(8, Math.min((y || 120) - 60, window.innerHeight - 180)) + 'px',
             width: '200px', padding: '8px', background: '#171717', color: '#fff',
             border: '1px solid #888', borderRadius: '12px', zIndex: '2147483647',
-            font: '12px/1.3 sans-serif'
+            font: '12px/1.3 sans-serif', userSelect: 'text', webkitUserSelect: 'text'
         });
-        box.innerHTML = `<div style="font-size:10px;color:#ccc;word-break:break-all;margin-bottom:6px">${href}</div>`;
+        box.innerHTML = `<div style="font-size:10px;color:#ccc;word-break:break-all;margin-bottom:6px;user-select:text;-webkit-user-select:text">${href}</div>`;
 
         const allowBtn = document.createElement('button');
         allowBtn.type = 'button';
@@ -113,6 +190,10 @@
 
     document.addEventListener('click', (ev) => {
         try {
+            const hud = document.getElementById(TAG);
+            if (hud && (ev.target === hud || (ev.target.closest && ev.target.closest('#' + TAG)))) {
+                return;
+            }
             STATE.clicks++;
             const link = findLink(ev);
             if (!link) {
