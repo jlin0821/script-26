@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Video Playing Link Guard & Context Menu
 // @namespace    http://tampermonkey.net
-// @version      1.7
+// @version      2.1
 // @description  Guards link clicks only while an audible video is playing; leaves native mobile link previews alone.
 // @match        *://*/*
 // @run-at       document-start
@@ -85,8 +85,8 @@
         const menu = document.createElement('div');
         menu.id = MENU_ID;
 
-        const menuWidth = 250;
-        const menuHeight = 300;
+        const menuWidth = 228;
+        const menuHeight = 390;
         const posX = Math.min(x, window.innerWidth - menuWidth - 15);
         const posY = Math.min(y, window.innerHeight - menuHeight - 15);
 
@@ -94,17 +94,17 @@
             position: 'fixed',
             left: Math.max(10, posX) + 'px',
             top: Math.max(10, posY) + 'px',
-            width: menuWidth + 'px', backgroundColor: '#1e1e1e',
-            color: '#fff', border: '1px solid #444', borderRadius: '10px',
+            width: menuWidth + 'px', backgroundColor: '#171717',
+            color: '#fff', border: '1px solid #444', borderRadius: '16px',
             boxShadow: '0 6px 18px rgba(0,0,0,0.6)',
             zIndex: '2147483647', fontFamily: 'sans-serif',
-            fontSize: '14px', overflow: 'hidden', userSelect: 'none'
+            fontSize: '14px', overflowY: 'auto', overflowX: 'hidden', maxHeight: 'calc(100vh - 20px)', userSelect: 'none', padding: '10px'
         });
 
         const header = document.createElement('div');
         header.textContent = targetUrl;
         Object.assign(header.style, {
-            padding: '8px 12px', fontSize: '11px', color: '#aaa',
+            padding: '7px 8px', marginBottom: '8px', fontSize: '10px', color: '#aaa',
             backgroundColor: '#141414', whiteSpace: 'nowrap',
             overflow: 'hidden', textOverflow: 'ellipsis',
             borderBottom: '1px solid #333'
@@ -113,63 +113,87 @@
 
         const currentUrl = window.location.href;
 
-        const options = [
-            {
-                label: 'Open in background',
-                action: () => {
-                    const anchor = document.createElement('a');
-                    anchor.href = targetUrl;
-                    anchor.target = '_blank';
-                    anchor.rel = 'noopener';
-                    anchor.dispatchEvent(new MouseEvent('click', {
-                        bubbles: true, cancelable: true, ctrlKey: true, metaKey: true
-                    }));
-                    window.focus();
+        // Page-sharing actions use the current page URL; link actions use the selected link.
+        function openInChrome(url) {
+            try {
+                const parsed = new URL(url);
+                if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+                    showNotice('Chrome can only open web links');
+                    return;
                 }
-            },
-            { label: 'Open here', action: () => { window.location.href = targetUrl; } },
-            {
-                label: 'Open in Chrome',
-                action: () => {
-                    try {
-                        const url = new URL(targetUrl);
-                        if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-                            showNotice('Chrome can only open web links');
-                            return;
-                        }
+                window.location.href = 'intent://' + parsed.host + parsed.pathname + parsed.search + parsed.hash +
+                    '#Intent;scheme=' + parsed.protocol.slice(0, -1) +
+                    ';package=com.android.chrome;end';
+            } catch (error) {
+                showNotice('Could not open in Chrome');
+            }
+        }
 
-                        // Android intent URL requests Chrome without changing normal link handling.
-                        const intentUrl = 'intent://' + url.host + url.pathname + url.search + url.hash +
-                            '#Intent;scheme=' + url.protocol.slice(0, -1) +
-                            ';package=com.android.chrome;end';
-                        window.location.href = intentUrl;
-                    } catch (error) {
-                        showNotice('Could not open in Chrome');
-                    }
-                }
-            },
-            { label: 'Copy', action: () => { copyText(targetUrl, 'Copied'); } },
-            { label: 'Copy page', action: () => { copyText(currentUrl, 'Page copied'); } },
-            { label: 'Cancel', action: () => {} }
+        function shareToAndroid(url) {
+            // Opens Android's native share sheet so the user can choose Copy or another app.
+            const intentUrl = 'intent://#Intent;action=android.intent.action.SEND;type=text/plain;' +
+                'S.android.intent.extra.TEXT=' + encodeURIComponent(url) + ';end';
+            window.location.href = intentUrl;
+        }
+
+        function shareToApp(packageName, url, appLabel) {
+            const intentUrl = 'intent://#Intent;action=android.intent.action.SEND;type=text/plain;' +
+                'S.android.intent.extra.TEXT=' + encodeURIComponent(url) +
+                ';package=' + packageName + ';end';
+            try {
+                window.location.href = intentUrl;
+            } catch (error) {
+                showNotice('Could not open ' + appLabel);
+            }
+        }
+
+        const options = [
+            { number: '0', emoji: '📄', action: () => { shareToAndroid(currentUrl); } },
+            { number: '1', emoji: '📸', action: () => { shareToApp('com.instagram.android', currentUrl, 'Instagram'); } },
+            { number: '2', emoji: '📤', action: () => { shareToAndroid(targetUrl); } },
+            { number: '3', emoji: '⤵️', action: () => { window.location.href = targetUrl; } },
+            { number: '4', emoji: '🔙', action: () => { window.history.back(); } },
+            { number: '5', emoji: '🪢', action: () => { shareToApp('com.discord', currentUrl, 'Discord'); } },
+            { number: '6', emoji: '📞', action: () => { shareToApp('com.google.android.apps.googlevoice', currentUrl, 'Google Voice'); } },
+            { number: '7', emoji: '📨', action: () => { shareToApp('com.facebook.orca', currentUrl, 'Messenger'); } },
+            { number: '8', emoji: '🌐', action: () => { openInChrome(targetUrl); } },
+            { number: '9', emoji: '🌍', action: () => { openInChrome(currentUrl); } }
         ];
 
-        options.forEach((option, index) => {
-            const button = document.createElement('div');
-            button.textContent = option.label;
+        // Phone keypad layout: 1–9 in a 3×3 grid, with 0 centered below.
+        const keypad = document.createElement('div');
+        Object.assign(keypad.style, {
+            display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: '8px', justifyItems: 'center'
+        });
+
+        const keypadOrder = ['1', '2', '3', '4', '5', '6', '7', '8', '9', null, '0', null];
+        keypadOrder.forEach((number) => {
+            if (number === null) {
+                const spacer = document.createElement('div');
+                keypad.appendChild(spacer);
+                return;
+            }
+            const option = options.find((item) => item.number === number);
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.setAttribute('aria-label', number);
+            button.innerHTML = `<span style="font-size:11px;opacity:.7;line-height:1">${number}</span><span style="font-size:25px;line-height:1.2">${option.emoji}</span>`;
             Object.assign(button.style, {
-                padding: '12px 14px', minHeight: '44px', boxSizing: 'border-box',
-                display: 'flex', alignItems: 'center', cursor: 'pointer',
-                borderBottom: index < options.length - 1 ? '1px solid #2c2c2c' : 'none',
-                color: option.label === 'Cancel' ? '#ff6b6b' : '#fff',
-                touchAction: 'manipulation'
+                width: '60px', height: '60px', border: '1px solid #3b3b3b',
+                borderRadius: '50%', background: '#292929', color: '#fff',
+                display: 'flex', flexDirection: 'column', justifyContent: 'center',
+                alignItems: 'center', gap: '2px', cursor: 'pointer',
+                touchAction: 'manipulation', padding: '0'
             });
             button.addEventListener('click', (event) => {
                 event.stopPropagation();
-                option.action();
                 removeMenu();
+                option.action();
             });
-            menu.appendChild(button);
+            keypad.appendChild(button);
         });
+        menu.appendChild(keypad);
 
         document.body.appendChild(menu);
     }
