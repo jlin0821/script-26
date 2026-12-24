@@ -1,271 +1,359 @@
 // ==UserScript==
-// @name         Video Playing Link Guard & Context Menu
+// @name         Video Playing Link Guard & Context Menu (Clint)
 // @namespace    http://tampermonkey.net
-// @version      2.3
-// @description  Guards link clicks only while an audible video is playing; leaves native mobile link previews alone.
+// @version      2.11
+// @description  TrustedHTML-safe keypad guard for YouTube in Clint Browser; key 4 opens link in background; supports avatar buttons.
 // @match        *://*/*
-// @run-at       document-start
-// @grant        GM_openInTab
+// @run-at       document-end
+// @grant        none
 // ==/UserScript==
 
 (function () {
     'use strict';
 
-    const MENU_ID = 'clint-link-guard-menu';
-    const NOTICE_ID = 'clint-link-guard-notice';
+    const host = location.hostname;
+    const isYt =
+        host === 'youtube.com' ||
+        host.endsWith('.youtube.com') ||
+        host === 'youtu.be' ||
+        host === 'youtube-nocookie.com';
+    if (!isYt) return;
+
+    const GUARD_YT_NON_LINKS = true;
+    const RUN_TAG = 'lg_' + Math.random().toString(36).slice(2, 8);
+    const POPUP_ID = RUN_TAG + '_popup';
+    const TOAST_ID = RUN_TAG + '_toast';
+    const URL_ATTR = 'data-' + RUN_TAG + '-url';
+
+    let lastTap = null;
+
+    document.addEventListener('pointerdown', (ev) => {
+        if (ev.isPrimary !== false) lastTap = { x: ev.clientX, y: ev.clientY };
+    }, { passive: true, capture: true });
+
+    function getRootEl() {
+        return document.body || document.documentElement || null;
+    }
 
     function isVideoPlaying() {
-        const videos = document.querySelectorAll('video');
-        for (let i = 0; i < videos.length; i++) {
-            const video = videos[i];
-
-            // Muted or zero-volume playback should not activate the link guard.
-            if (video.muted || video.volume === 0) continue;
-
-            // Use only explicit browser signals that an audio track is absent.
-            // These properties are not supported in every browser/WebView.
-            if (typeof video.mozHasAudio === 'boolean' && !video.mozHasAudio) continue;
-            if (video.audioTracks && video.audioTracks.length === 0) continue;
-
-            if (!video.paused && !video.ended && video.readyState > 2) return true;
+        const vids = document.querySelectorAll('video');
+        for (let i = 0; i < vids.length; i++) {
+            const v = vids[i];
+            if (v.muted || v.volume === 0) continue;
+            if (typeof v.mozHasAudio === 'boolean' && !v.mozHasAudio) continue;
+            if (v.audioTracks && v.audioTracks.length === 0) continue;
+            if (!v.paused && !v.ended && (v.readyState >= 1 || v.currentTime > 0)) {
+                return true;
+            }
         }
         return false;
     }
 
-    function removeMenu() {
-        const existing = document.getElementById(MENU_ID);
-        if (existing) existing.remove();
+    function clearPopup() {
+        const el = document.getElementById(POPUP_ID);
+        if (el) el.remove();
     }
 
-    function showNotice(message) {
-        const oldNotice = document.getElementById(NOTICE_ID);
-        if (oldNotice) oldNotice.remove();
+    function showToast(msg) {
+        const root = getRootEl();
+        if (!root) return;
+        const prev = document.getElementById(TOAST_ID);
+        if (prev) prev.remove();
 
-        const notice = document.createElement('div');
-        notice.id = NOTICE_ID;
-        notice.textContent = message;
-        Object.assign(notice.style, {
-            position: 'fixed', left: '50%', bottom: '24px',
-            transform: 'translateX(-50%)', maxWidth: 'calc(100vw - 32px)',
-            padding: '10px 14px', backgroundColor: '#292929',
-            color: '#fff', border: '1px solid #555', borderRadius: '8px',
-            boxShadow: '0 4px 14px rgba(0,0,0,0.45)',
+        const toast = document.createElement('div');
+        toast.id = TOAST_ID;
+        toast.textContent = msg;
+        Object.assign(toast.style, {
+            position: 'fixed', left: '50%', bottom: '20px',
+            transform: 'translateX(-50%)', maxWidth: 'calc(100vw - 24px)',
+            padding: '8px 12px', backgroundColor: 'rgba(0, 0, 0, 0.85)', color: '#fff',
+            border: '1px solid rgba(255, 255, 255, 0.35)', borderRadius: '8px',
             zIndex: '2147483647', fontFamily: 'sans-serif',
-            fontSize: '13px', textAlign: 'center', pointerEvents: 'none'
+            fontSize: '12px', pointerEvents: 'none'
         });
-        document.body.appendChild(notice);
-        window.setTimeout(() => notice.remove(), 2600);
+        root.appendChild(toast);
+        window.setTimeout(() => { if (toast.isConnected) toast.remove(); }, 2200);
     }
 
-    // Copy actions only copy. They never invoke the share interface.
-    async function copyText(text, successMessage) {
+    function normalizeUrl(raw) {
+        if (!raw || typeof raw !== 'string') return '';
+        const trimmed = raw.trim();
+        if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('javascript:')) return '';
         try {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                await navigator.clipboard.writeText(text);
-            } else {
-                const temp = document.createElement('textarea');
-                temp.value = text;
-                temp.setAttribute('readonly', '');
-                Object.assign(temp.style, { position: 'fixed', left: '-9999px', top: '0' });
-                document.body.appendChild(temp);
-                temp.select();
-                const copied = document.execCommand('copy');
-                temp.remove();
-                if (!copied) throw new Error('Copy command was unsuccessful');
-            }
-            showNotice(successMessage || 'Link copied');
-        } catch (error) {
-            showNotice('Could not copy the link');
+            return new URL(trimmed, window.location.href).href;
+        } catch (_) {
+            return '';
         }
     }
 
-    function showCustomMenu(targetUrl, targetTitle, x, y) {
-        removeMenu();
+    function findLink(ev) {
+        const seen = new Set();
+        const queue = [];
 
-        const menu = document.createElement('div');
-        menu.id = MENU_ID;
-
-        const menuWidth = 190;
-        const menuHeight = 310;
-        const posX = Math.min(x, window.innerWidth - menuWidth - 15);
-        const posY = Math.min(y, window.innerHeight - menuHeight - 15);
-
-        Object.assign(menu.style, {
-            position: 'fixed',
-            left: Math.max(10, posX) + 'px',
-            top: Math.max(10, posY) + 'px',
-            width: menuWidth + 'px', backgroundColor: 'rgba(23,23,23,0.30)',
-            color: '#fff', border: '1px solid rgba(160,160,160,0.5)', borderRadius: '13px',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.30)',
-            zIndex: '2147483647', fontFamily: 'sans-serif',
-            fontSize: '12px', overflowY: 'auto', overflowX: 'hidden', maxHeight: 'min(270px, calc(100vh - 20px))', userSelect: 'none', padding: '7px'
-        });
-
-        const header = document.createElement('div');
-        header.textContent = targetUrl;
-        Object.assign(header.style, {
-            padding: '5px 6px', marginBottom: '6px', fontSize: '9px', color: 'rgba(255,255,255,0.5)',
-            backgroundColor: 'rgba(20,20,20,0.5)', whiteSpace: 'nowrap',
-            overflow: 'hidden', textOverflow: 'ellipsis',
-            borderBottom: '1px solid #333'
-        });
-        menu.appendChild(header);
-
-        const currentUrl = window.location.href;
-
-        // Open a URL in a background tab when the userscript manager supports it.
-        // The plain-anchor fallback is best-effort; the browser may choose the tab focus.
-        function openInBackground(url) {
-            if (!url) return;
-            let parsed;
-            try {
-                parsed = new URL(url, window.location.href);
-                if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-                    showNotice('Only web links can open in a tab');
-                    return;
-                }
-            } catch (error) {
-                showNotice('Invalid link');
-                return;
+        if (typeof ev.composedPath === 'function') {
+            for (const node of ev.composedPath()) {
+                if (node) queue.push(node);
             }
-
-            try {
-                if (typeof GM_openInTab === 'function') {
-                    GM_openInTab(parsed.href, true); // true = open in background
-                    return;
-                }
-                if (typeof GM !== 'undefined' && GM && typeof GM.openInTab === 'function') {
-                    GM.openInTab(parsed.href, { active: false, insert: true });
-                    return;
-                }
-            } catch (error) {
-                // Continue to the browser fallback below.
-            }
-
-            const anchor = document.createElement('a');
-            anchor.href = parsed.href;
-            anchor.target = '_blank';
-            anchor.rel = 'noopener noreferrer';
-            anchor.style.display = 'none';
-            (document.body || document.documentElement).appendChild(anchor);
-            anchor.click();
-            anchor.remove();
         }
+        if (ev.target) queue.push(ev.target);
 
-        // Page-sharing actions use the current page URL; link actions use the selected link.
-        function openInChrome(url) {
+        while (queue.length) {
+            const node = queue.shift();
+            if (!node || seen.has(node)) continue;
+            seen.add(node);
+
+            if (node.nodeType !== 1) continue;
+
+            const tag = node.tagName;
+            if ((tag === 'A' || tag === 'AREA') && node.hasAttribute('href')) {
+                const resolved = normalizeUrl(node.getAttribute('href'));
+                if (resolved) return { href: resolved, title: (node.innerText || node.getAttribute('title') || '').trim() };
+            }
+
+            if (typeof node.closest === 'function') {
+                const anchor = node.closest('a[href], area[href]');
+                if (anchor) {
+                    const resolved = normalizeUrl(anchor.getAttribute('href'));
+                    if (resolved) return { href: resolved, title: (anchor.innerText || anchor.getAttribute('title') || '').trim() };
+                }
+
+                const avatar = node.closest('yt-decorated-avatar-view-model, [aria-label^="Go to channel "]');
+                if (avatar) {
+                    const labelEl = avatar.hasAttribute('aria-label') ? avatar : avatar.querySelector('[aria-label^="Go to channel "]');
+                    const label = labelEl ? labelEl.getAttribute('aria-label') : '';
+                    const match = label && label.match(/Go to channel (@[^\s]+)/);
+                    if (match) {
+                        const handleUrl = normalizeUrl('/' + match[1]);
+                        if (handleUrl) return { href: handleUrl, title: match[1] };
+                    }
+                }
+            }
+
+            const dataHref = node.getAttribute('data-href') || node.getAttribute('data-url');
+            if (dataHref) {
+                const resolved = normalizeUrl(dataHref);
+                if (resolved) return { href: resolved, title: (node.innerText || node.getAttribute('title') || '').trim() };
+            }
+
+            if (GUARD_YT_NON_LINKS && typeof node.closest === 'function') {
+                const card = node.closest('ytm-video-with-context-renderer, ytd-rich-item-renderer, ytd-compact-video-renderer, ytm-compact-video-renderer');
+                if (card) {
+                    const innerA = card.querySelector('a[href*="/watch"], a[href*="/shorts/"]');
+                    if (innerA) {
+                        const resolved = normalizeUrl(innerA.getAttribute('href'));
+                        if (resolved) return { href: resolved, title: (card.innerText || '').split('\n')[0].trim() };
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    function openInBackground(url) {
+        const root = getRootEl();
+        if (!root) {
+            window.open(url, '_blank', 'noopener,noreferrer');
+            return;
+        }
+        const a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.style.display = 'none';
+        root.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('Opened in background');
+    }
+
+    function runIntent(intentUrl, fallbackFn, errMsg) {
+        try {
+            let leftPage = false;
+            const onHide = () => { leftPage = true; };
+            document.addEventListener('visibilitychange', onHide, { once: true });
+            window.location.assign(intentUrl);
+            window.setTimeout(() => {
+                document.removeEventListener('visibilitychange', onHide);
+                if (!leftPage && typeof fallbackFn === 'function') fallbackFn();
+                else if (!leftPage && errMsg) showToast(errMsg);
+            }, 900);
+        } catch (_) {
+            if (typeof fallbackFn === 'function') fallbackFn();
+            else if (errMsg) showToast(errMsg);
+        }
+    }
+
+    function buildKey(cfg, href, title) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', cfg.key);
+        Object.assign(btn.style, {
+            width: '60px', height: '60px',
+            border: '1px solid rgba(255, 255, 255, 0.28)',
+            borderRadius: '50%', background: 'rgba(20, 20, 20, 0.85)', color: '#fff',
+            display: 'flex', flexDirection: 'column', justifyContent: 'center',
+            alignItems: 'center', gap: '2px', cursor: 'pointer',
+            touchAction: 'manipulation', padding: '0', flexShrink: '0'
+        });
+
+        const numSpan = document.createElement('span');
+        numSpan.textContent = cfg.key;
+        Object.assign(numSpan.style, { fontSize: '11px', opacity: '0.75', lineHeight: '1' });
+
+        const iconSpan = document.createElement('span');
+        iconSpan.textContent = cfg.icon;
+        Object.assign(iconSpan.style, { fontSize: '25px', lineHeight: '1.2' });
+
+        btn.append(numSpan, iconSpan);
+        btn.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            clearPopup();
+            cfg.run(href, title);
+        });
+        return btn;
+    }
+
+    function openKeypad(href, title, x, y) {
+        const root = getRootEl();
+        if (!root) return;
+        clearPopup();
+
+        const pageUrl = window.location.href;
+
+        const openChrome = (target) => {
             try {
-                const parsed = new URL(url);
+                const parsed = new URL(target);
                 if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-                    showNotice('Chrome can only open web links');
+                    showToast('Chrome can only open web links');
                     return;
                 }
-                window.location.href = 'intent://' + parsed.host + parsed.pathname + parsed.search + parsed.hash +
+                const intent =
+                    'intent://' + parsed.host + parsed.pathname + parsed.search + parsed.hash +
                     '#Intent;scheme=' + parsed.protocol.slice(0, -1) +
-                    ';package=com.android.chrome;end';
-            } catch (error) {
-                showNotice('Could not open in Chrome');
+                    ';package=com.android.chrome;S.browser_fallback_url=' +
+                    encodeURIComponent(target) + ';end';
+                runIntent(intent, () => window.open(target, '_blank', 'noopener,noreferrer'), 'Chrome fallback failed');
+            } catch (_) {
+                showToast('Could not open in Chrome');
             }
-        }
+        };
 
-        function shareToAndroid(url) {
-            // Opens Android's native share sheet so the user can choose Copy or another app.
-            const intentUrl = 'intent://#Intent;action=android.intent.action.SEND;type=text/plain;' +
-                'S.android.intent.extra.TEXT=' + encodeURIComponent(url) + ';end';
-            window.location.href = intentUrl;
-        }
-
-        function shareToApp(packageName, url, appLabel) {
-            const intentUrl = 'intent://#Intent;action=android.intent.action.SEND;type=text/plain;' +
-                'S.android.intent.extra.TEXT=' + encodeURIComponent(url) +
-                ';package=' + packageName + ';end';
-            try {
-                window.location.href = intentUrl;
-            } catch (error) {
-                showNotice('Could not open ' + appLabel);
-            }
-        }
-
-        const options = [
-            { number: '0', emoji: '📄', action: () => { shareToAndroid(currentUrl); } },
-            { number: '1', emoji: '📸', action: () => { shareToApp('com.instagram.android', currentUrl, 'Instagram'); } },
-            { number: '2', emoji: '📤', action: () => { shareToAndroid(targetUrl); } },
-            { number: '3', emoji: '⤵️', action: () => { window.location.href = targetUrl; } },
-            { number: '4', emoji: '🗂️', action: () => { openInBackground(targetUrl); } },
-            { number: '5', emoji: '🪢', action: () => { shareToApp('com.discord', currentUrl, 'Discord'); } },
-            { number: '6', emoji: '📞', action: () => { shareToApp('com.google.android.apps.googlevoice', currentUrl, 'Google Voice'); } },
-            { number: '7', emoji: '📨', action: () => { shareToApp('com.facebook.orca', currentUrl, 'Messenger'); } },
-            { number: '8', emoji: '🌐', action: () => { openInChrome(targetUrl); } },
-            { number: '9', emoji: '🌍', action: () => { openInChrome(currentUrl); } }
-        ];
-
-        // Compact layout: 0 is centered at the top; scroll down for 1–9.
-        const keypad = document.createElement('div');
-        Object.assign(keypad.style, {
-            display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)',
-            gap: '5px', justifyItems: 'center'
-        });
-
-        const keypadOrder = ['0', null, null, '1', '2', '3', '4', '5', '6', '7', '8', '9'];
-        keypadOrder.forEach((number) => {
-            if (number === null) {
-                const spacer = document.createElement('div');
-                keypad.appendChild(spacer);
+        const shareSheet = (target, label) => {
+            if (navigator.share) {
+                navigator.share({ url: target, title: label || document.title }).catch(() => {});
                 return;
             }
-            const option = options.find((item) => item.number === number);
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.setAttribute('aria-label', number);
-            // Build button contents with DOM nodes; never parse HTML strings.
-            const numberLabel = document.createElement('span');
-            numberLabel.textContent = number;
-            Object.assign(numberLabel.style, { fontSize: '9px', opacity: '.5', lineHeight: '1' });
-            const iconLabel = document.createElement('span');
-            iconLabel.textContent = option.emoji;
-            Object.assign(iconLabel.style, { fontSize: '21px', lineHeight: '1.1' });
-            button.appendChild(numberLabel);
-            button.appendChild(iconLabel);
-            Object.assign(button.style, {
-                width: '48px', height: '48px', border: '1px solid rgba(180,180,180,0.5)',
-                borderRadius: '50%', background: 'rgba(55,55,55,0.5)', color: 'rgba(255,255,255,0.95)',
-                display: 'flex', flexDirection: 'column', justifyContent: 'center',
-                alignItems: 'center', gap: '2px', cursor: 'pointer',
-                touchAction: 'manipulation', padding: '0'
-            });
-            button.addEventListener('click', (event) => {
-                event.stopPropagation();
-                removeMenu();
-                option.action();
-            });
-            keypad.appendChild(button);
-        });
-        menu.appendChild(keypad);
+            const intent = 'intent://#Intent;action=android.intent.action.SEND;type=text/plain;' +
+                'S.android.intent.extra.TEXT=' + encodeURIComponent(target) + ';end';
+            runIntent(intent, null, 'Share sheet unavailable');
+        };
 
-        document.body.appendChild(menu);
+        const sharePkg = (pkg, target, appName, label) => {
+            const intent = 'intent://#Intent;action=android.intent.action.SEND;type=text/plain;' +
+                'S.android.intent.extra.TEXT=' + encodeURIComponent(target) +
+                ';package=' + pkg + ';end';
+            runIntent(intent, () => shareSheet(target, label), 'Could not open ' + appName);
+        };
+
+        const actions = {
+            '0': { key: '0', icon: '📄', run: (_, t) => shareSheet(pageUrl, t) },
+            '1': { key: '1', icon: '📸', run: (_, t) => sharePkg('com.instagram.android', pageUrl, 'Instagram', t) },
+            '2': { key: '2', icon: '📤', run: (u, t) => shareSheet(u, t) },
+            '3': { key: '3', icon: '⤵️', run: (u) => { window.location.assign(u); } },
+            '4': { key: '4', icon: '🗂️', run: (u) => { openInBackground(u); } },
+            '5': { key: '5', icon: '🪢', run: (_, t) => sharePkg('com.discord', pageUrl, 'Discord', t) },
+            '6': { key: '6', icon: '📞', run: (_, t) => sharePkg('com.google.android.apps.googlevoice', pageUrl, 'Google Voice', t) },
+            '7': { key: '7', icon: '📨', run: (_, t) => sharePkg('com.facebook.orca', pageUrl, 'Messenger', t) },
+            '8': { key: '8', icon: '🌐', run: (u) => openChrome(u) },
+            '9': { key: '9', icon: '🌍', run: () => openChrome(pageUrl) }
+        };
+
+        const popup = document.createElement('div');
+        popup.id = POPUP_ID;
+        popup.setAttribute(URL_ATTR, href);
+
+        const w = Math.min(228, window.innerWidth - 20);
+        const h = Math.min(235, window.innerHeight - 20);
+        const px = (Number.isFinite(x) && x > 0) ? x : (lastTap ? lastTap.x : window.innerWidth / 2);
+        const py = (Number.isFinite(y) && y > 0) ? y : (lastTap ? lastTap.y : window.innerHeight / 2);
+
+        const left = Math.max(10, Math.min(px - w / 2, window.innerWidth - w - 10));
+        const top = Math.max(10, Math.min(py - h / 2, window.innerHeight - h - 10));
+
+        Object.assign(popup.style, {
+            position: 'fixed', left: left + 'px', top: top + 'px',
+            width: w + 'px', height: h + 'px',
+            backgroundColor: 'rgba(0, 0, 0, 0.3)', color: '#fff',
+            border: '1px solid rgba(255, 255, 255, 0.25)', borderRadius: '16px',
+            boxShadow: '0 6px 18px rgba(0, 0, 0, 0.45)', zIndex: '2147483647',
+            fontFamily: 'sans-serif', fontSize: '14px',
+            overflowY: 'auto', overflowX: 'hidden',
+            overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch',
+            touchAction: 'pan-y', userSelect: 'none',
+            padding: '10px', boxSizing: 'border-box'
+        });
+
+        popup.addEventListener('touchmove', (ev) => { ev.stopPropagation(); }, { passive: true });
+
+        const hdr = document.createElement('div');
+        hdr.textContent = title ? title + ' — ' + href : href;
+        Object.assign(hdr.style, {
+            padding: '7px 8px', marginBottom: '8px', fontSize: '10px', color: '#ddd',
+            backgroundColor: 'rgba(0, 0, 0, 0.35)', whiteSpace: 'nowrap',
+            overflow: 'hidden', textOverflow: 'ellipsis', borderBottom: '1px solid rgba(255, 255, 255, 0.2)'
+        });
+        popup.appendChild(hdr);
+
+        const zeroRow = document.createElement('div');
+        Object.assign(zeroRow.style, { display: 'flex', justifyContent: 'center', marginBottom: '8px' });
+        zeroRow.appendChild(buildKey(actions['0'], href, title));
+        popup.appendChild(zeroRow);
+
+        const grid = document.createElement('div');
+        Object.assign(grid.style, {
+            display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: '8px', justifyItems: 'center'
+        });
+        for (const n of ['1', '2', '3', '4', '5', '6', '7', '8', '9']) {
+            grid.appendChild(buildKey(actions[n], href, title));
+        }
+        popup.appendChild(grid);
+
+        root.appendChild(popup);
+
+        const scrollToGrid = () => {
+            const offset = zeroRow.offsetHeight + 8;
+            if (offset > 0) popup.scrollTop = offset;
+        };
+        requestAnimationFrame(() => {
+            scrollToGrid();
+            window.setTimeout(scrollToGrid, 50);
+        });
     }
 
-    // Handle ordinary click navigation only. Do not intercept touchstart,
-    // contextmenu, or long-press gestures: mobile browsers own native link previews.
-    document.addEventListener('click', function (event) {
-        if (event.target.closest('#' + MENU_ID)) return;
-        removeMenu();
+    document.addEventListener('click', (ev) => {
+        if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+
+        const existing = document.getElementById(POPUP_ID);
+        if (existing && (ev.target === existing || (ev.target.closest && ev.target.closest('#' + POPUP_ID)))) {
+            return;
+        }
+
+        const prevUrl = existing ? existing.getAttribute(URL_ATTR) : '';
+        clearPopup();
+
+        const link = findLink(ev);
+        if (!link) return;
 
         if (!isVideoPlaying()) return;
 
-        const link = event.target.closest('a[href]');
-        if (!link) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (typeof ev.stopImmediatePropagation === 'function') ev.stopImmediatePropagation();
 
-        const href = link.getAttribute('href');
-        if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+        if (prevUrl && prevUrl === link.href) return;
 
-        event.preventDefault();
-        event.stopPropagation();
-        event.stopImmediatePropagation();
-
-        const linkTitle = (link.innerText || link.textContent || '').trim() || link.getAttribute('title') || '';
-        showCustomMenu(link.href, linkTitle, event.clientX, event.clientY);
+        openKeypad(link.href, link.title, ev.clientX, ev.clientY);
     }, true);
-
-    window.addEventListener('scroll', removeMenu, { passive: true, capture: true });
 })();
